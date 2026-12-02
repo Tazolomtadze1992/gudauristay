@@ -1,0 +1,204 @@
+<title>Gudauri Stay Logo Options</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@700;800&family=Archivo:wdth,wght@125,700;125,800&family=Instrument+Sans:wght@600&family=Fraunces:opsz,wght@9..144,700&display=swap">
+<style>
+/* Layout: two groups (type, line marks), each a 2-up grid of numbered option cards. Logos sit on fixed white/dark tiles in both themes. */
+:root{
+  --bg:#F2F4F3; --surface:#FFFFFF; --ink:#141A1C; --muted:#5E696C; --line:#DCE2E0;
+  --tile:#FFFFFF; --tile-dark:#16191B;
+  --pine:#2E5B4F; --wine:#8E2F3C; --coral:#E2553F; --navy:#1F2A44; --ochre:#C0742A; --logo-ink:#16181D;
+  --f-display:"Space Grotesk",Inter,system-ui,sans-serif;
+  --f-body:Inter,system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#101414; --surface:#191E1F; --ink:#E8EDEC; --muted:#97A3A5; --line:#283032; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101414; --surface:#191E1F; --ink:#E8EDEC; --muted:#97A3A5; --line:#283032; color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:44px 80px;display:grid;gap:56px}
+h1,h2{font-family:var(--f-display);font-weight:600;letter-spacing:-0.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05}
+h2{font-size:21px}
+.lede{color:var(--muted);margin:8px 0 0}
+section{display:grid;gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:16px}
+
+.opt{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;min-width:0}
+.big{background:var(--tile);aspect-ratio:2/1;max-width:100%;display:grid;place-items:center;padding:20px;color:var(--logo-ink)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.dk{background:var(--tile-dark);color:#fff;border-radius:8px;height:56px;padding:0 16px;display:grid;place-items:center;min-width:120px}
+.fv{display:grid;place-items:center;color:#fff;flex:none}
+.fv.s32{width:32px;height:32px;border-radius:8px}
+.fv.s16{width:16px;height:16px;border-radius:4px}
+.lbl{margin-left:auto;display:flex;align-items:center;gap:10px}
+.num{font-family:var(--f-display);font-weight:700;font-size:15px;width:30px;height:30px;border-radius:99px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.lbl b{font-weight:600;font-size:14px;display:block;line-height:1.2}
+.lbl span{color:var(--muted);font-size:12.5px}
+
+/* shared mark styling */
+svg.mk{display:block;overflow:visible}
+.s{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+
+/* 1 peak dot */
+.w1{font:800 46px/1 Manrope,system-ui,sans-serif;letter-spacing:-0.035em;white-space:nowrap}
+.pk{position:relative;display:inline-block}
+.pk::before{content:"";position:absolute;left:50%;top:.02em;width:.24em;height:.19em;transform:translateX(-50%);background:var(--pine);clip-path:polygon(50% 0,100% 100%,0 100%)}
+/* 2 wide caps */
+.w2{display:grid;justify-items:center;gap:8px;color:var(--logo-ink)}
+.w2 .a{font-family:Archivo,system-ui,sans-serif;font-stretch:125%;font-weight:800;font-size:40px;letter-spacing:.02em;line-height:1}
+.w2 .b{display:flex;align-items:center;gap:10px;font:600 12px/1 Inter,sans-serif;letter-spacing:.5em;padding-left:.5em}
+.w2 .b::before,.w2 .b::after{content:"";width:40px;height:1.5px;background:currentColor}
+/* 3 gs tile */
+.lock{display:flex;align-items:center;gap:14px}
+.tile-gs{background:var(--pine);color:#fff;border-radius:16px;width:62px;height:62px;display:grid;place-items:center;font:800 32px/1 Manrope,sans-serif;letter-spacing:-0.07em;padding-bottom:6px;padding-right:2px}
+.wm{font:800 30px/1 Manrope,system-ui,sans-serif;letter-spacing:-0.035em;white-space:nowrap}
+/* 4 altitude */
+.w4{font:600 44px/1 "Instrument Sans",Inter,sans-serif;letter-spacing:-0.03em;color:var(--wine);white-space:nowrap;display:flex;align-items:flex-start;gap:8px}
+.w4 sup{font:600 11px/1 Inter,sans-serif;letter-spacing:.08em;margin-top:4px;border:1.5px solid currentColor;border-radius:99px;padding:3px 6px;font-variant-numeric:tabular-nums}
+/* 5 fraunces */
+.w5{font:700 46px/1 Fraunces,Georgia,serif;letter-spacing:-0.02em;color:var(--navy);white-space:nowrap}
+.w5 em{font-style:normal;color:var(--ochre)}
+
+.note{color:var(--muted);font-size:12px}
+@media (max-width:520px){.w1,.w5{font-size:34px}.w4{font-size:32px}.w2 .a{font-size:30px}.wm{font-size:24px}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- 6 S drawn as ski turns, with a small peak above -->
+    <symbol id="m6" viewBox="0 0 64 64"><path class="s" stroke-width="6" d="M45 22 C42 15 22 13 21 24 C20 33 44 33 44 44 C44 55 23 56 18 48"/><path class="s" stroke-width="5" d="M24 9 L32 3 L40 9"/></symbol>
+    <!-- 7 key with a peak in the blade -->
+    <symbol id="m7" viewBox="0 0 64 64"><circle class="s" stroke-width="5.5" cx="16" cy="36" r="9"/><path class="s" stroke-width="5.5" d="M25 36 H36 L44 24 L52 36 H58"/></symbol>
+    <!-- 8 window with mountain view -->
+    <symbol id="m8" viewBox="0 0 64 64"><rect class="s" stroke-width="5" x="9" y="9" width="46" height="46" rx="13"/><path class="s" stroke-width="5" d="M17 45 L28 29 L35 38 L40 32 L48 45"/></symbol>
+    <!-- 9 gondola -->
+    <symbol id="m9" viewBox="0 0 64 64"><path class="s" stroke-width="5" d="M6 20 L58 10"/><path class="s" stroke-width="5" d="M32 15 V26"/><rect class="s" stroke-width="5" x="18" y="26" width="28" height="28" rx="8"/><path class="s" stroke-width="5" d="M18 38 H46"/></symbol>
+    <!-- 10 G with a peak crossbar -->
+    <symbol id="m10" viewBox="0 0 64 64"><path class="s" stroke-width="6" d="M47 17 A21 21 0 1 0 53 38 V34 L45 25 L37 34"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+
+<header>
+  <h1>Gudauri Stay · 10 options</h1>
+  <p class="lede">Pick a number. Colours are just ideas, any of them can swap.</p>
+</header>
+
+<section>
+  <h2>Typographic</h2>
+  <div class="grid">
+
+    <article class="opt">
+      <div class="big"><div class="w1">gudaur<span class="pk">ı</span> stay</div></div>
+      <div class="row">
+        <div class="dk"><span class="w1" style="font-size:22px">gudaur<span class="pk">ı</span> stay</span></div>
+        <div class="fv s32" style="background:var(--pine);font:800 20px/1 Manrope,sans-serif;padding-bottom:3px">g</div>
+        <div class="fv s16" style="background:var(--pine);font:800 11px/1 Manrope,sans-serif;padding-bottom:2px">g</div>
+        <div class="lbl"><div class="num">1</div><div><b>Peak dot</b><span>i-dot is a tiny peak</span></div></div>
+      </div>
+    </article>
+
+    <article class="opt">
+      <div class="big"><div class="w2"><div class="a">GUDAURI</div><div class="b">STAY</div></div></div>
+      <div class="row">
+        <div class="dk"><div class="w2" style="color:#fff;gap:4px"><div class="a" style="font-size:18px">GUDAURI</div><div class="b" style="font-size:7px">STAY</div></div></div>
+        <div class="fv s32" style="background:var(--logo-ink);font:800 18px/1 Archivo,sans-serif;font-stretch:125%">G</div>
+        <div class="fv s16" style="background:var(--logo-ink);font:800 10px/1 Archivo,sans-serif;font-stretch:125%">G</div>
+        <div class="lbl"><div class="num">2</div><div><b>Wide caps</b><span>bold, ski-poster feel</span></div></div>
+      </div>
+    </article>
+
+    <article class="opt">
+      <div class="big"><div class="lock"><div class="tile-gs">gs</div><span class="wm">gudauri stay</span></div></div>
+      <div class="row">
+        <div class="dk"><div class="lock" style="gap:8px"><div class="tile-gs" style="width:32px;height:32px;font-size:17px;border-radius:9px;padding-bottom:3px">gs</div><span class="wm" style="font-size:17px">gudauri stay</span></div></div>
+        <div class="fv s32" style="background:var(--pine);font:800 17px/1 Manrope,sans-serif;letter-spacing:-0.07em;padding-bottom:3px">gs</div>
+        <div class="fv s16" style="background:var(--pine);font:800 9px/1 Manrope,sans-serif;letter-spacing:-0.07em;padding-bottom:1px">gs</div>
+        <div class="lbl"><div class="num">3</div><div><b>gs tile</b><span>app-icon monogram</span></div></div>
+      </div>
+    </article>
+
+    <article class="opt">
+      <div class="big"><div class="w4">Gudauri Stay<sup>2196&thinsp;M</sup></div></div>
+      <div class="row">
+        <div class="dk"><div class="w4" style="font-size:21px;color:#fff;gap:4px">Gudauri Stay<sup style="font-size:6px;padding:2px 3px;margin-top:1px">2196&thinsp;M</sup></div></div>
+        <div class="fv s32" style="background:var(--wine);font:600 19px/1 'Instrument Sans',sans-serif">G</div>
+        <div class="fv s16" style="background:var(--wine);font:600 11px/1 'Instrument Sans',sans-serif">G</div>
+        <div class="lbl"><div class="num">4</div><div><b>Altitude tag</b><span>Gudauri's height as a badge</span></div></div>
+      </div>
+    </article>
+
+    <article class="opt">
+      <div class="big"><div class="w5">Gudauri <em>Stay</em></div></div>
+      <div class="row">
+        <div class="dk"><div class="w5" style="font-size:22px;color:#fff">Gudauri <em>Stay</em></div></div>
+        <div class="fv s32" style="background:var(--navy);font:700 20px/1 Fraunces,serif;padding-bottom:2px">G</div>
+        <div class="fv s16" style="background:var(--navy);font:700 11px/1 Fraunces,serif">G</div>
+        <div class="lbl"><div class="num">5</div><div><b>Warm serif</b><span>cosy, boutique hotel</span></div></div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section>
+  <h2>Line marks</h2>
+  <div class="grid">
+
+    <article class="opt">
+      <div class="big" style="color:var(--coral)"><div class="lock"><svg class="mk" width="64" height="64"><use href="#m6"/></svg><span class="wm">gudauri stay</span></div></div>
+      <div class="row">
+        <div class="dk"><div class="lock" style="gap:6px"><svg class="mk" width="30" height="30"><use href="#m6"/></svg><span class="wm" style="font-size:17px">gudauri stay</span></div></div>
+        <div class="fv s32" style="background:var(--coral)"><svg class="mk" width="24" height="24"><use href="#m6"/></svg></div>
+        <div class="fv s16" style="background:var(--coral)"><svg class="mk" width="13" height="13"><use href="#m6"/></svg></div>
+        <div class="lbl"><div class="num">6</div><div><b>Ski S</b><span>S drawn as ski turns</span></div></div>
+      </div>
+    </article>
+
+    <article class="opt">
+      <div class="big" style="color:var(--pine)"><div class="lock"><svg class="mk" width="70" height="70"><use href="#m7"/></svg><span class="wm">gudauri stay</span></div></div>
+      <div class="row">
+        <div class="dk"><div class="lock" style="gap:6px"><svg class="mk" width="32" height="32"><use href="#m7"/></svg><span class="wm" style="font-size:17px">gudauri stay</span></div></div>
+        <div class="fv s32" style="background:var(--pine)"><svg class="mk" width="26" height="26"><use href="#m7"/></svg></div>
+        <div class="fv s16" style="background:var(--pine)"><svg class="mk" width="14" height="14"><use href="#m7"/></svg></div>
+        <div class="lbl"><div class="num">7</div><div><b>Mountain key</b><span>your key, peak in the blade</span></div></div>
+      </div>
+    </article>
+
+    <article class="opt">
+      <div class="big"><div class="lock"><svg class="mk" width="62" height="62"><use href="#m8"/></svg><span class="wm">gudauri stay</span></div></div>
+      <div class="row">
+        <div class="dk"><div class="lock" style="gap:6px"><svg class="mk" width="30" height="30"><use href="#m8"/></svg><span class="wm" style="font-size:17px">gudauri stay</span></div></div>
+        <div class="fv s32" style="background:var(--logo-ink)"><svg class="mk" width="24" height="24"><use href="#m8"/></svg></div>
+        <div class="fv s16" style="background:var(--logo-ink)"><svg class="mk" width="13" height="13"><use href="#m8"/></svg></div>
+        <div class="lbl"><div class="num">8</div><div><b>Window view</b><span>the view from your flat</span></div></div>
+      </div>
+    </article>
+
+    <article class="opt">
+      <div class="big" style="color:var(--wine)"><div class="lock"><svg class="mk" width="64" height="64"><use href="#m9"/></svg><span class="wm">gudauri stay</span></div></div>
+      <div class="row">
+        <div class="dk"><div class="lock" style="gap:6px"><svg class="mk" width="30" height="30"><use href="#m9"/></svg><span class="wm" style="font-size:17px">gudauri stay</span></div></div>
+        <div class="fv s32" style="background:var(--wine)"><svg class="mk" width="25" height="25"><use href="#m9"/></svg></div>
+        <div class="fv s16" style="background:var(--wine)"><svg class="mk" width="14" height="14"><use href="#m9"/></svg></div>
+        <div class="lbl"><div class="num">9</div><div><b>Gondola</b><span>steps from the lift</span></div></div>
+      </div>
+    </article>
+
+    <article class="opt">
+      <div class="big" style="color:var(--ochre)"><div class="lock"><svg class="mk" width="64" height="64"><use href="#m10"/></svg><span class="wm" style="color:var(--logo-ink)">gudauri stay</span></div></div>
+      <div class="row">
+        <div class="dk"><div class="lock" style="gap:6px;color:#fff"><svg class="mk" width="30" height="30" style="color:var(--ochre)"><use href="#m10"/></svg><span class="wm" style="font-size:17px">gudauri stay</span></div></div>
+        <div class="fv s32" style="background:var(--ochre)"><svg class="mk" width="25" height="25"><use href="#m10"/></svg></div>
+        <div class="fv s16" style="background:var(--ochre)"><svg class="mk" width="14" height="14"><use href="#m10"/></svg></div>
+        <div class="lbl"><div class="num">10</div><div><b>Peak G</b><span>a G with a peak inside</span></div></div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<p class="note">Sketches. The chosen one gets redrawn properly (custom letter spacing, outlined vector files, final colours).</p>
+</div>

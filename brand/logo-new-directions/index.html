@@ -1,0 +1,153 @@
+<title>Gudauri Stay New Directions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@0,700;1,700&family=Montserrat:wght@800;900&family=Outfit:wght@600;800&family=Archivo:wdth,wght@62..125,800;62..125,900&family=Cormorant+Garamond:wght@500;600&family=DM+Serif+Display&family=Manrope:wght@700;800&family=Bebas+Neue&display=swap">
+<style>
+/* Layout: snowy light page (single theme on purpose). Directions grouped with a small label; 20 numbered cards, 2-up. */
+:root{
+  --page:#F5F9FD; --card:#FFFFFF; --line:#DCE6F1; --ink:#0B2140; --muted:#5D7290;
+  --navy:#0B2A5B; --royal:#1E63D6; --sky:#3B8BEB; --ice:#DCEBFB; --frost:#BFE0FB;
+  --f-ui:"Geist",Inter,system-ui,-apple-system,sans-serif; --mono:"Geist Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+body{background:var(--page);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:44px 88px;display:grid;gap:28px}
+.kicker{font-family:var(--mono);font-size:12px;color:var(--muted)}
+h1{margin:6px 0 0;font-weight:600;font-size:clamp(30px,5vw,50px);letter-spacing:-0.045em;line-height:1.02;text-wrap:balance}
+.lede{color:var(--muted);margin:6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid;min-width:0}
+.stage{aspect-ratio:16/9;max-width:100%;display:grid;place-items:center;position:relative;overflow:hidden;padding:20px}
+.num{position:absolute;left:14px;top:12px;font-family:var(--mono);font-size:11px;opacity:.6}
+.meta{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}
+.meta b{font-weight:600;font-size:13.5px;display:block;line-height:1.25}
+.meta span{color:var(--muted);font-size:12px}
+.dir{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--royal);background:#E6EFFC;padding:3px 8px;border-radius:99px;white-space:nowrap}
+
+/* shared lockup bits */
+.col{display:grid;justify-items:center;gap:8px}
+.row{display:flex;align-items:center;gap:16px}
+.cap{font:600 11.5px/1 var(--f-ui);letter-spacing:.34em;padding-left:.34em}
+.nw{white-space:nowrap;line-height:1}
+.window{-webkit-background-clip:text;background-clip:text;color:transparent;background-size:cover;background-position:center 62%}
+.snowtop{-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (max-width:480px){.stage{padding:12px}.scale{transform:scale(.78)}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="kicker">gudauri stay / explore / v9</div>
+    <h1>20 new directions</h1>
+    <p class="lede">No gondola. Each card is a different idea, tagged with its direction so you can say "more of this one".</p>
+  </header>
+  <div class="grid" id="g"></div>
+</div>
+
+<script>
+const C={navy:"#0B2A5B",royal:"#1E63D6",sky:"#3B8BEB",light:"#8CC4F5",frost:"#BFE0FB",ice:"#DCEBFB",snowbg:"#EEF5FD",white:"#FFFFFF"};
+
+// ---------- drawing helpers ----------
+const RIDGE=[[0,1],[.1,.68],[.145,.79],[.25,.21],[.3,.44],[.345,.32],[.45,.76],[.515,.59],[.605,0],[.675,.35],[.725,.24],[.84,.76],[.91,.62],[1,1]];
+function ridgePath(x,y,w,h,pts=RIDGE){return "M"+pts.map(([u,v])=>`${(x+u*w).toFixed(1)} ${(y+v*h).toFixed(1)}`).join(" L");}
+function snowcaps(x,y,w,h,pts=RIDGE){
+  let o="";pts.forEach((p,i)=>{if(!i||i===pts.length-1)return;const a=pts[i-1],b=pts[i+1];if(!(p[1]<a[1]&&p[1]<b[1])||p[1]>.4)return;
+    const f=.38,L=[p[0]+(a[0]-p[0])*f,p[1]+(a[1]-p[1])*f],R=[p[0]+(b[0]-p[0])*f,p[1]+(b[1]-p[1])*f],m1=[(p[0]+L[0])/2,(L[1]+p[1])/2+.12],m2=[(p[0]+R[0])/2,(R[1]+p[1])/2+.14],mid=[p[0],Math.max(L[1],R[1])-.04];
+    o+="M"+[p,R,m2,mid,m1,L].map(([u,v])=>`${(x+u*w).toFixed(1)} ${(y+v*h).toFixed(1)}`).join(" L")+" Z ";});return o;}
+function peak(cx,top,w,h,fill,snow){
+  const l=cx-w/2,r=cx+w/2,b=top+h,sy=top+h*.34,sl=cx-(w/2)*.34,sr=cx+(w/2)*.34;
+  return `<path d="M${l} ${b} L${cx} ${top} L${r} ${b} Z" fill="${fill}"/>`+(snow?`<path d="M${cx} ${top} L${sr} ${sy} L${cx+w*.07} ${sy-h*.06} L${cx} ${sy+h*.04} L${cx-w*.08} ${sy-h*.07} L${sl} ${sy} Z" fill="${snow}"/>`:"");
+}
+// landscape used as a fill inside letters
+const LAND=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' preserveAspectRatio='none'><defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#8CC4F5'/><stop offset='1' stop-color='#3B8BEB'/></linearGradient></defs><rect width='400' height='200' fill='url(#s)'/><path d='M0 200 L0 130 L40 104 L60 116 L110 58 L135 84 L155 72 L205 122 L230 108 L275 44 L305 82 L325 70 L370 120 L400 104 L400 200 Z' fill='#0B2A5B'/><path d='M110 58 L128 78 L120 76 L113 84 L106 76 L96 76 Z M275 44 L296 70 L287 67 L280 76 L271 67 L262 68 Z' fill='#FFFFFF'/></svg>`;
+const LANDURL=`url(&quot;data:image/svg+xml,${encodeURIComponent(LAND)}&quot;)`;
+
+// round patch badge
+function patch(size,bg,fg,ring,snow){
+  const r=size/2;return `<svg width="${size}" height="${size}" viewBox="0 0 200 200" aria-hidden="true">
+    <defs><path id="tp${size}${bg.slice(1)}" d="M100 100 m-70 0 a70 70 0 1 1 140 0"/><path id="bp${size}${bg.slice(1)}" d="M100 100 m-78 0 a78 78 0 0 0 156 0"/></defs>
+    <circle cx="100" cy="100" r="96" fill="${bg}"/><circle cx="100" cy="100" r="88" fill="none" stroke="${ring}" stroke-width="2"/>
+    <text font-family="Montserrat" font-weight="800" font-size="19" letter-spacing="5" fill="${fg}" text-anchor="middle"><textPath href="#tp${size}${bg.slice(1)}" startOffset="50%">GUDAURI STAY</textPath></text>
+    <text font-family="Geist" font-weight="600" font-size="11" letter-spacing="4" fill="${ring}" text-anchor="middle"><textPath href="#bp${size}${bg.slice(1)}" startOffset="50%">APARTMENTS · 2196 M</textPath></text>
+    <circle cx="32" cy="104" r="2.5" fill="${ring}"/><circle cx="168" cy="104" r="2.5" fill="${ring}"/>
+    <clipPath id="cc${size}${bg.slice(1)}"><circle cx="100" cy="108" r="46"/></clipPath>
+    <g clip-path="url(#cc${size}${bg.slice(1)})"><circle cx="100" cy="108" r="46" fill="${ring}" fill-opacity=".18"/>
+      <path d="${ridgePath(50,92,100,62)} L150 160 L50 160 Z" fill="${fg}"/><path d="${snowcaps(50,92,100,62)}" fill="${snow}"/></g>
+  </svg>`;}
+
+// ---------- the 20 ----------
+const V=[
+ // A. ridge as underline
+ {d:"Ridge underline",n:"Script with a mountain underline",bg:C.white,html:`<div class="col"><div class="nw" style="font:700 64px/1 'Dancing Script';color:${C.navy}">Gudauri Stay</div>
+   <svg width="330" height="34" viewBox="0 0 330 34"><path d="${ridgePath(0,4,330,28)}" fill="none" stroke="${C.sky}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><div class="cap" style="color:${C.sky}">APARTMENTS</div></div>`},
+ {d:"Ridge underline",n:"Italic serif on a snowy ridge",bg:C.snowbg,html:`<div class="col" style="gap:0"><div class="nw" style="font:italic 700 58px/1.1 'Playfair Display';color:${C.navy};position:relative;z-index:1">Gudauri Stay</div>
+   <svg width="360" height="44" viewBox="0 0 360 44" style="margin-top:-10px"><path d="${ridgePath(0,2,360,42)} Z" fill="${C.frost}"/><path d="${snowcaps(0,2,360,42)}" fill="#fff"/></svg><div class="cap" style="color:${C.royal};margin-top:10px">APARTMENTS</div></div>`},
+ // B. text as a window
+ {d:"Name as a window",n:"The mountains live inside the letters",bg:C.white,html:`<div class="col"><div class="nw window" style="font:900 86px/1 Montserrat;letter-spacing:-.02em;background-image:${LANDURL}">GUDAURI</div><div class="cap" style="color:${C.navy};font-size:14px;letter-spacing:.6em">STAY</div></div>`},
+ {d:"Name as a window",n:"Lowercase window",bg:C.snowbg,html:`<div class="nw window" style="font:800 78px/1.1 Outfit;letter-spacing:-.04em;background-image:${LANDURL}">gudauri stay</div>`},
+ // C. snow-topped type
+ {d:"Snow-capped letters",n:"Every letter has a snowcap",bg:C.white,html:`<div class="col"><div class="nw snowtop" style="font:900 70px/1 Montserrat;letter-spacing:.01em;background-image:linear-gradient(180deg,${C.light} 0 33%,${C.navy} 33% 100%)">GUDAURI</div><div class="cap" style="color:${C.sky};font-size:13px">STAY · APARTMENTS</div></div>`},
+ {d:"Snow-capped letters",n:"Snowcaps on royal",bg:C.royal,html:`<div class="col"><div class="nw snowtop" style="font-family:Archivo;font-stretch:80%;font-weight:900;font-size:74px;line-height:1;background-image:linear-gradient(180deg,#FFFFFF 0 34%,${C.frost} 34% 100%)">GUDAURI STAY</div><div class="cap" style="color:${C.ice}">APARTMENTS</div></div>`},
+ // D. round patch
+ {d:"Ski patch",n:"Round patch, navy",bg:C.white,html:patch(200,C.navy,"#FFFFFF",C.light,C.light)},
+ {d:"Ski patch",n:"Round patch, light",bg:C.snowbg,html:patch(200,"#FFFFFF",C.navy,C.sky,C.frost)},
+ // E. lift ticket
+ {d:"Lift ticket",n:"Shaped like a ski pass",bg:C.white,html:`<svg width="330" height="150" viewBox="0 0 330 150" aria-hidden="true">
+   <rect x="2" y="2" width="326" height="146" rx="16" fill="${C.royal}"/><circle cx="26" cy="75" r="8" fill="#fff"/>
+   <path d="M110 14 V136" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="4 6"/>
+   ${peak(72,40,62,62,"#fff",C.royal)}<rect x="40" y="102" width="64" height="3" rx="1.5" fill="#fff" fill-opacity=".6"/>
+   <text x="130" y="72" font-family="Montserrat" font-weight="800" font-size="30" fill="#fff" letter-spacing="1">GUDAURI</text>
+   <text x="130" y="104" font-family="Montserrat" font-weight="800" font-size="30" fill="${C.frost}" letter-spacing="1">STAY</text>
+   <text x="131" y="126" font-family="Geist Mono" font-size="10" fill="#fff" fill-opacity=".75" letter-spacing="2">APARTMENTS · 2196 M</text></svg>`},
+ // F. key fob
+ {d:"Hotel key",n:"Old hotel key fob",bg:C.snowbg,html:`<div class="row"><svg width="96" height="170" viewBox="0 0 96 170" aria-hidden="true">
+   <path d="M48 4 C70 4 86 18 86 38 L92 130 C93 152 72 166 48 166 C24 166 3 152 4 130 L10 38 C10 18 26 4 48 4 Z" fill="${C.navy}"/>
+   <circle cx="48" cy="26" r="8" fill="${C.snowbg}"/>${peak(48,62,52,46,"#fff",C.navy)}
+   <text x="48" y="140" text-anchor="middle" font-family="DM Serif Display" font-size="20" fill="#fff">No 1</text></svg>
+   <div class="col" style="justify-items:start"><div class="nw" style="font:400 52px/1 'DM Serif Display';color:${C.navy}">Gudauri Stay</div><div class="cap" style="color:${C.royal};padding-left:2px">APARTMENTS</div></div></div>`},
+ // G. roof + ridge
+ {d:"Roof becomes ridge",n:"A roof that turns into mountains",bg:C.white,html:`<div class="col" style="gap:4px"><svg width="300" height="70" viewBox="0 0 300 70"><path d="M8 66 L70 18 L108 46 ${ridgePath(108,8,184,58).replace("M"," L")}" fill="none" stroke="${C.royal}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+   <div class="nw" style="font:800 46px/.95 Montserrat;color:${C.navy};text-align:center">GUDAURI<br>STAY</div></div>`},
+ {d:"Roof becomes ridge",n:"Roof + ridge on night blue",bg:C.navy,html:`<div class="row"><svg width="120" height="92" viewBox="0 0 120 92"><path d="M4 88 L34 52 L50 68 L74 28 L86 44 L94 36 L116 88" fill="none" stroke="${C.light}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M26 88 V66 L34 58 L42 66 V88" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg>
+   <div class="nw" style="font:800 44px/.95 Outfit;color:#fff;letter-spacing:-.01em">GUDAURI<br><span style="color:${C.light}">STAY</span></div></div>`},
+ // H. contour lines
+ {d:"Topo map",n:"Contour lines, like a hiking map",bg:C.white,html:`<div class="row"><svg width="110" height="110" viewBox="0 0 110 110" aria-hidden="true"><g fill="none" stroke="${C.royal}" stroke-width="3" stroke-linejoin="round">
+   <path d="M55 8 C80 10 102 30 102 56 C102 84 80 102 54 102 C26 102 8 82 9 56 C10 30 30 6 55 8 Z"/><path d="M57 22 C76 24 88 40 87 58 C86 76 72 88 54 88 C35 88 23 74 24 57 C25 38 40 21 57 22 Z" stroke="${C.sky}"/>
+   <path d="M58 36 C70 38 74 48 73 58 C72 69 64 75 54 74 C43 74 38 66 39 57 C40 46 48 35 58 36 Z" stroke="${C.light}"/><path d="M57 50 C62 50 63 55 62 58 C61 62 58 63 55 62 C51 62 50 58 51 55 C52 52 54 50 57 50 Z" fill="${C.navy}" stroke="${C.navy}"/></g></svg>
+   <div class="col" style="justify-items:start"><div class="nw" style="font:800 48px/1 Manrope;color:${C.navy};letter-spacing:-.04em">gudauri stay</div><div style="font:500 12px/1 'Geist Mono';color:${C.sky};letter-spacing:.06em">42.47°N · 44.48°E · 2196 M</div></div></div>`},
+ // I. crest
+ {d:"Resort crest",n:"Sun and peaks in a circle",bg:C.white,html:`<div class="col" style="gap:12px"><svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true"><clipPath id="cr"><circle cx="52" cy="52" r="46"/></clipPath>
+   <circle cx="52" cy="52" r="46" fill="${C.ice}"/><g clip-path="url(#cr)"><circle cx="66" cy="40" r="12" fill="${C.light}"/><path d="${ridgePath(0,44,104,40)} L104 104 L0 104 Z" fill="${C.royal}"/><path d="${snowcaps(0,44,104,40)}" fill="#fff"/><rect y="84" width="104" height="20" fill="${C.navy}"/></g>
+   <circle cx="52" cy="52" r="49" fill="none" stroke="${C.navy}" stroke-width="2.5"/></svg>
+   <div class="nw" style="font:600 30px/1 'Cormorant Garamond';color:${C.navy};letter-spacing:.3em;padding-left:.3em">GUDAURI STAY</div></div>`},
+ // J. window view
+ {d:"Window view",n:"Arched window, mountains outside",bg:C.snowbg,html:`<div class="row"><svg width="96" height="128" viewBox="0 0 96 128" aria-hidden="true"><clipPath id="wv"><path d="M8 124 V48 C8 24 26 6 48 6 C70 6 88 24 88 48 V124 Z"/></clipPath>
+   <g clip-path="url(#wv)"><rect width="96" height="128" fill="${C.light}"/><path d="${ridgePath(-4,56,104,50)} L100 128 L-4 128 Z" fill="${C.royal}"/><path d="${snowcaps(-4,56,104,50)}" fill="#fff"/><rect y="104" width="96" height="24" fill="${C.navy}"/></g>
+   <path d="M8 124 V48 C8 24 26 6 48 6 C70 6 88 24 88 48 V124 Z M48 6 V124 M8 70 H88" fill="none" stroke="${C.navy}" stroke-width="5" stroke-linejoin="round"/></svg>
+   <div class="col" style="justify-items:start"><div class="nw" style="font:700 56px/1 'Dancing Script';color:${C.navy}">Gudauri Stay</div><div class="cap" style="color:${C.royal};padding-left:2px">APARTMENTS</div></div></div>`},
+ // K. peak divider
+ {d:"Peak between words",n:"A small peak joins the two words",bg:C.white,html:`<div class="row" style="gap:14px"><span class="nw" style="font:600 40px/1 Outfit;letter-spacing:.18em;color:${C.navy}">GUDAURI</span><svg width="46" height="40" viewBox="0 0 46 40">${peak(23,2,44,36,C.royal,"#fff")}</svg><span class="nw" style="font:600 40px/1 Outfit;letter-spacing:.18em;color:${C.sky}">STAY</span></div>`},
+ // L. quiet luxury
+ {d:"Quiet luxury",n:"Spaced serif, tiny peak on the rule",bg:C.white,html:`<div class="col" style="gap:12px"><div class="nw" style="font:500 50px/1 'Cormorant Garamond';color:${C.navy};letter-spacing:.32em;padding-left:.32em">GUDAURI</div>
+   <svg width="320" height="18" viewBox="0 0 320 18"><path d="M0 15 H146 L160 3 L174 15 H320" fill="none" stroke="${C.sky}" stroke-width="1.5" stroke-linejoin="round"/></svg>
+   <div class="cap" style="color:${C.navy};font-size:13px;letter-spacing:.6em">STAY</div></div>`},
+ // M. sporty
+ {d:"Sporty",n:"Condensed race type with slope stripes",bg:C.white,html:`<div class="row" style="gap:10px"><svg width="76" height="74" viewBox="0 0 76 74" aria-hidden="true"><g fill="${C.royal}"><path d="M2 72 L36 2 H50 L16 72 Z"/><path d="M24 72 L58 2 H66 L32 72 Z" fill="${C.sky}"/><path d="M42 72 L74 6 V20 L50 72 Z" fill="${C.light}"/></g></svg>
+   <div><div class="nw" style="font:400 74px/.9 'Bebas Neue';color:${C.navy};font-style:italic;letter-spacing:.01em">GUDAURI STAY</div><div class="cap" style="color:${C.royal};padding-left:4px;margin-top:4px">APARTMENTS</div></div></div>`},
+ // N. vintage label
+ {d:"Vintage ski label",n:"Old ski-poster label",bg:C.snowbg,html:`<svg width="270" height="160" viewBox="0 0 270 160" aria-hidden="true">
+   <rect x="3" y="3" width="264" height="154" rx="6" fill="#fff" stroke="${C.navy}" stroke-width="3"/><rect x="11" y="11" width="248" height="138" rx="3" fill="none" stroke="${C.navy}" stroke-width="1"/>
+   <path d="${ridgePath(11,24,248,50)} L259 74 L11 74 Z" fill="${C.light}"/><path d="${ridgePath(11,40,248,40,[[0,1],[.12,.6],[.22,.75],[.38,.1],[.5,.5],[.62,.3],[.78,.8],[.88,.55],[1,1]])} L259 80 L11 80 Z" fill="${C.royal}"/><path d="${snowcaps(11,40,248,40,[[0,1],[.12,.6],[.22,.75],[.38,.1],[.5,.5],[.62,.3],[.78,.8],[.88,.55],[1,1]])}" fill="#fff"/>
+   <rect x="11" y="80" width="248" height="2" fill="${C.navy}"/>
+   <text x="135" y="120" text-anchor="middle" font-family="DM Serif Display" font-size="34" fill="${C.navy}">Gudauri Stay</text>
+   <text x="135" y="138" text-anchor="middle" font-family="Geist" font-weight="600" font-size="9" letter-spacing="4" fill="${C.royal}">APARTMENTS · GEORGIA</text></svg>`},
+ // O. split circle with band
+ {d:"Horizon badge",n:"Name runs through the horizon",bg:C.white,html:`<svg width="230" height="230" viewBox="0 0 230 230" aria-hidden="true"><clipPath id="hb"><circle cx="115" cy="115" r="108"/></clipPath>
+   <g clip-path="url(#hb)"><rect width="230" height="230" fill="${C.frost}"/><circle cx="160" cy="62" r="18" fill="#fff"/><path d="${ridgePath(0,40,230,62)} L230 230 L0 230 Z" fill="${C.royal}"/><path d="${snowcaps(0,40,230,62)}" fill="#fff"/><rect y="100" width="230" height="130" fill="${C.navy}"/><rect y="100" width="230" height="46" fill="#fff"/></g>
+   <text x="115" y="132" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="19.5" letter-spacing="1.5" fill="${C.navy}">GUDAURI STAY</text>
+   <text x="115" y="178" text-anchor="middle" font-family="Geist" font-weight="600" font-size="10" letter-spacing="4" fill="${C.frost}">APARTMENTS</text>
+   <circle cx="115" cy="115" r="108" fill="none" stroke="${C.navy}" stroke-width="4"/></svg>`},
+];
+
+document.getElementById("g").innerHTML=V.map((v,i)=>`<article class="card"><div class="stage" style="background:${v.bg}"><span class="num" style="color:${v.bg===C.navy||v.bg===C.royal?"#fff":C.navy}">${String(i+1).padStart(2,"0")}</span><div class="scale">${v.html}</div></div>
+  <div class="meta"><div><b>${v.n}</b></div><span class="dir">${v.d}</span></div></article>`).join("");
+</script>

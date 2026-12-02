@@ -1,0 +1,99 @@
+<title>Snow Brand Logos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: snowy light page (single theme on purpose). Header + takeaways strip, sticky filter bar, dense wrapping grid of logo tiles. */
+:root{
+  --page:#F5F9FD; --card:#FFFFFF; --line:#DCE6F1; --ink:#0B2140; --muted:#5D7290; --accent:#1E63D6; --accent-soft:#E3EEFC;
+  --tile-dark:#0B2140;
+  --f-ui:"Geist",Inter,system-ui,-apple-system,sans-serif; --mono:"Geist Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+body{background:var(--page);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--page)}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:44px 88px;display:grid;gap:28px}
+.kicker{font-family:var(--mono);font-size:12px;color:var(--muted)}
+h1{margin:6px 0 0;font-weight:600;font-size:clamp(30px,5vw,52px);letter-spacing:-0.045em;line-height:1.02;text-wrap:balance}
+h2{margin:0;font-weight:600;font-size:19px;letter-spacing:-0.03em}
+.lede{color:var(--muted);margin:8px 0 0}
+
+.takes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.take{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;align-content:start}
+.take b{font-weight:600;font-size:15px;letter-spacing:-0.02em}
+.take span{color:var(--muted);font-size:13px}
+.take .mini{display:flex;gap:6px}
+.take .mini div{flex:1;aspect-ratio:3/2;border-radius:8px;background:#fff;border:1px solid var(--line);position:relative;overflow:hidden}
+.take .mini div.dark{background:var(--tile-dark);border-color:transparent}
+.take .mini img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain;max-width:none}
+
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--page) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding-block:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+.bar button{font:500 13.5px/1 var(--f-ui);border:1px solid var(--line);background:#fff;color:var(--muted);padding:8px 12px;border-radius:99px;cursor:pointer}
+.bar button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.bar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar button small{font-family:var(--mono);opacity:.6;margin-left:4px}
+.bar .tog{margin-left:auto}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:12px}
+.card{display:grid;gap:6px;min-width:0}
+.tile{aspect-ratio:4/3;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;position:relative;overflow:hidden}
+.tile.dark{background:var(--tile-dark);border-color:transparent}
+.tile img{position:absolute;inset:18px;width:calc(100% - 36px);height:calc(100% - 36px);object-fit:contain;max-width:none}
+.star{position:absolute;top:7px;right:7px;z-index:1;font:600 10.5px/1 var(--mono);background:var(--accent);color:#fff;padding:4px 6px;border-radius:99px;letter-spacing:.02em}
+.nm{font-weight:600;font-size:13.5px;letter-spacing:-0.01em;display:flex;gap:6px;align-items:baseline;line-height:1.25}
+.nm span{font-family:var(--mono);font-size:10.5px;color:var(--muted);font-weight:400}
+.nt{color:var(--muted);font-size:12.5px;line-height:1.35}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tags i{font-style:normal;font-size:11px;background:var(--accent-soft);color:var(--accent);padding:1px 7px;border-radius:99px}
+.empty{color:var(--muted)}
+.foot{color:var(--muted);font-size:12.5px}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="kicker">gudauri stay / research / snow brands</div>
+    <h1 id="h1">Snow, ski &amp; alpine logos</h1>
+    <p class="lede">Real logos from resorts, gear brands and winter hotels. Blue tag = my pick for reference.</p>
+  </header>
+
+  <section style="display:grid;gap:12px">
+    <h2>What the best ones do</h2>
+    <div class="takes" id="takes"></div>
+  </section>
+
+  <div class="bar" id="bar" role="group" aria-label="Filter"></div>
+  <div class="grid" id="grid"></div>
+  <p class="foot">Logos belong to their owners. Shown only as research references. Sources: official websites, Wikimedia Commons.</p>
+</div>
+
+<script>
+const DATA=/*DATA*/[];
+const PICKS=/*PICKS*/[];
+const TAKES=/*TAKES*/[];
+const cats=["All",...new Set(DATA.map(d=>d.category))];
+let cat="All", picksOnly=false;
+const byFile=Object.fromEntries(DATA.map(d=>[d.file,d]));
+document.getElementById("h1").textContent=`${DATA.length} snow, ski & alpine logos`;
+document.getElementById("takes").innerHTML=TAKES.map(t=>`<div class="take"><b>${t.t}</b><span>${t.d}</span><div class="mini">${t.ex.map(f=>byFile[f]?`<div class="${byFile[f].bg==="dark"?"dark":""}"><img src="${f}" alt="${byFile[f].name}"></div>`:"").join("")}</div></div>`).join("");
+function bar(){
+  document.getElementById("bar").innerHTML=cats.map(c=>`<button aria-pressed="${c===cat}" data-c="${c}">${c}<small>${c==="All"?DATA.length:DATA.filter(d=>d.category===c).length}</small></button>`).join("")+
+  `<button class="tog" aria-pressed="${picksOnly}" data-p="1">Only my picks<small>${PICKS.length}</small></button>`;
+}
+function grid(){
+  const list=DATA.filter(d=>(cat==="All"||d.category===cat)&&(!picksOnly||PICKS.includes(d.file)));
+  list.sort((a,b)=>(PICKS.includes(b.file)-PICKS.includes(a.file)));
+  document.getElementById("grid").innerHTML=list.length?list.map(d=>`
+    <div class="card">
+      <div class="tile ${d.bg==="dark"?"dark":""}">${PICKS.includes(d.file)?'<span class="star">PICK</span>':""}<img src="${d.file}" alt="${d.name} logo" loading="lazy"></div>
+      <div class="nm">${d.name}<span>${d.country||""}</span></div>
+      <div class="tags">${(d.tags||[]).slice(0,3).map(t=>`<i>${t}</i>`).join("")}</div>
+      <div class="nt">${d.note||""}</div>
+    </div>`).join(""):'<p class="empty">Nothing here.</p>';
+}
+document.getElementById("bar").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.p) picksOnly=!picksOnly; else cat=b.dataset.c;
+  bar(); grid();
+});
+bar(); grid();
+</script>

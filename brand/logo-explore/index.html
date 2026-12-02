@@ -1,0 +1,141 @@
+<title>Gudauri Stay Blue Explorations</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Montserrat:wght@800&family=Outfit:wght@800&family=Plus+Jakarta+Sans:wght@800&family=Archivo:wght@800&family=Lexend:wght@700&family=Sora:wght@700&family=Manrope:wght@800&family=Courgette&family=Merienda:wght@700&family=Fraunces:ital,opsz,wght@1,9..144,700&family=DM+Serif+Display:ital@1&family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Playfair+Display:ital,wght@1,700&display=swap">
+<style>
+/* Layout: snowy light page (single theme on purpose). Two families (Davos-style, Andermatt-style), 10 numbered cards each, 2-up. */
+:root{
+  --page:#F5F9FD; --card:#FFFFFF; --line:#DCE6F1; --ink:#0B2140; --muted:#5D7290; --accent:#1E63D6;
+  --f-ui:"Geist",Inter,system-ui,-apple-system,sans-serif; --mono:"Geist Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+body{background:var(--page);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:44px 88px;display:grid;gap:44px}
+.kicker{font-family:var(--mono);font-size:12px;color:var(--muted)}
+h1{margin:6px 0 0;font-weight:600;font-size:clamp(30px,5vw,50px);letter-spacing:-0.045em;line-height:1.02;text-wrap:balance}
+h2{margin:0;font-weight:600;font-size:20px;letter-spacing:-0.03em}
+.sub{color:var(--muted);font-size:14px;margin:2px 0 0}
+section{display:grid;gap:14px}
+.ref{display:flex;align-items:center;gap:12px}
+.ref img{height:34px;width:auto;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid;min-width:0}
+.stage{aspect-ratio:16/9;max-width:100%;display:grid;place-items:center;position:relative;overflow:hidden;padding:16px}
+.num{position:absolute;left:14px;top:12px;font-family:var(--mono);font-size:11px;opacity:.6}
+.meta{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}
+.meta b{font-weight:600;font-size:13.5px;display:block;line-height:1.25}
+.meta span{color:var(--muted);font-size:12px}
+.sw{display:flex;gap:3px;margin-left:auto}
+.sw i{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(11,33,64,.12)}
+.app{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px rgba(11,33,64,.08);overflow:hidden}
+.app svg{width:28px;height:auto}
+
+/* Davos-style lockup */
+.dv{display:flex;align-items:center;gap:14px}
+.dv.v{flex-direction:column;gap:10px}
+.dv svg{width:122px;height:auto;flex:none}
+.dv.v svg{width:104px}
+.dv-t{font-size:40px;line-height:.92;text-transform:uppercase;letter-spacing:-0.005em}
+.dv.v .dv-t{text-align:center;font-size:33px}
+.dv-t small{display:block;font-size:.42em;letter-spacing:.28em;margin-top:6px;font-weight:600;opacity:.75}
+
+/* Andermatt-style lockup */
+.am{position:relative;display:grid;justify-items:center;padding-top:36px}
+.am .ridge{position:absolute;top:0;right:2%;width:60%;height:auto;overflow:visible}
+.am-w{font-size:56px;line-height:1.05;white-space:nowrap}
+.am-s{font:600 12px/1 var(--f-ui);letter-spacing:.32em;padding-left:.32em;margin-top:8px}
+.flag{position:absolute;top:0;right:-30px;width:22px;height:22px}
+@media (max-width:480px){.am-w{font-size:34px}.dv-t{font-size:24px}.dv svg{width:70px}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="kicker">gudauri stay / explore / v6</div>
+    <h1>Davos + Andermatt, in Gudauri blues</h1>
+  </header>
+
+  <section>
+    <div class="ref"><img src="ref/davos-klosters.svg" alt="Davos Klosters logo"><div><h2>Style 1 · Bold peaks</h2><p class="sub">Two solid peaks, heavy stacked caps.</p></div></div>
+    <div class="grid" id="g1"></div>
+  </section>
+
+  <section>
+    <div class="ref"><img src="ref/andermatt.png" alt="Andermatt logo"><div><h2>Style 2 · Name + ridge line</h2><p class="sub">The name does the work, a thin Caucasus ridge sits on top.</p></div></div>
+    <div class="grid" id="g2"></div>
+  </section>
+</div>
+
+<script>
+// ---------- Style 1 marks (viewBox 0 0 110 80) ----------
+const M={
+  twin:(c)=>`<path fill="${c.b}" d="M8 72 L38 20 Q41 15 44 20 L74 72 Z"/><path fill="${c.f}" d="M36 72 L67 24 Q70 19 73 24 L104 72 Z"/>`,
+  sail:(c)=>`<path fill="${c.b}" stroke="${c.b}" stroke-width="3" stroke-linejoin="round" d="M8 72 L42 14 L55 14 L23 72 Z"/><path fill="${c.f}" d="M32 72 L63 24 Q66 19 69 24 L102 72 Z"/>`,
+  trail:(c)=>`<path fill="${c.b}" d="M52 72 L79 31 Q82 27 85 31 L108 72 Z"/><path fill="${c.f}" d="M4 72 L40 16 Q43 11 46 16 L84 72 Z"/><path fill="none" stroke="${c.t}" stroke-width="4.5" stroke-linecap="round" d="M43 24 C35 35 53 41 45 52 C39 60 52 65 49 72"/>`,
+  sun:(c)=>`<circle cx="72" cy="28" r="17" fill="${c.b}"/><path fill="${c.f}" d="M8 72 L44 18 Q47 13 50 18 L88 72 Z"/>`,
+  split:(c)=>`<path fill="${c.b}" d="M12 72 L52 12 V72 Z"/><path fill="${c.f}" d="M57 19 L98 72 H57 Z"/>`,
+};
+const mk=(k,c,w)=>`<svg viewBox="0 0 110 80" ${w?`style="width:${w}px"`:""} aria-hidden="true">${M[k](c)}</svg>`;
+
+// [mark, bg, front, back, trail/extra, text, font, vertical]
+const S1=[
+  ["twin","#FFFFFF","#0B2A5B","#3B8BEB","","#0B2A5B","Montserrat",false,"Navy + sky on white"],
+  ["twin","#0B2A5B","#FFFFFF","#8CC4F5","","#FFFFFF","Outfit",false,"Snow on night blue"],
+  ["sail","#FFFFFF","#1E63D6","#8CC4F5","","#1E63D6","Plus Jakarta Sans",false,"Royal + ice"],
+  ["sail","#3B8BEB","#FFFFFF","#BFE0FB","","#FFFFFF","Archivo",false,"White on sky"],
+  ["trail","#EEF5FD","#0B2A5B","#3B8BEB","#EEF5FD","#0B2A5B","Lexend",false,"Peak with ski trail"],
+  ["trail","#1E63D6","#FFFFFF","#8CC4F5","#1E63D6","#FFFFFF","Sora",false,"Trail, reversed"],
+  ["sun","#FFFFFF","#1E63D6","#9FD0F8","","#0B2A5B","Montserrat",true,"Peak + winter sun"],
+  ["sun","linear-gradient(180deg,#6BBBF7,#1E63D6)","#FFFFFF","rgba(255,255,255,.45)","","#FFFFFF","Outfit",true,"Sun on sky gradient"],
+  ["split","#FFFFFF","#0B2A5B","#5AA9F0","","#0B2A5B","Manrope",false,"Split: sunny side, shade side"],
+  ["split","#0B2A5B","#FFFFFF","#8CC4F5","","#FFFFFF","Plus Jakarta Sans",false,"Split on navy"],
+];
+const solid=c=>c.startsWith("linear")?c.match(/#[0-9A-F]{6}/gi).slice(-1)[0]:c;
+const sw=a=>`<div class="sw">${a.filter(x=>x&&!x.startsWith("rgba")).map(x=>`<i style="background:${solid(x)}" title="${solid(x)}"></i>`).join("")}</div>`;
+
+document.getElementById("g1").innerHTML=S1.map(([k,bg,f,b,t,tx,font,v,name],i)=>{
+  const c={f,b,t};
+  return `<article class="card">
+    <div class="stage" style="background:${bg}"><span class="num" style="color:${tx}">${String(i+1).padStart(2,"0")}</span>
+      <div class="dv ${v?"v":""}">${mk(k,c)}<div class="dv-t" style="font-family:'${font}',sans-serif;font-weight:800;color:${tx}">Gudauri<br>Stay</div></div>
+    </div>
+    <div class="meta"><div class="app" style="background:${bg}">${mk(k,c)}</div><div><b>${name}</b><span>${font}</span></div>${sw([solid(bg),f,b])}</div>
+  </article>`}).join("");
+
+// ---------- Style 2: ridge (viewBox 0 0 200 40) ----------
+const R="M0 38 L20 27 L29 31 L50 11 L60 19 L69 15 L90 30 L103 24 L121 4 L135 16 L145 12 L168 30 L182 25 L200 38";
+const ridge={
+  line:c=>`<path d="${R}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`,
+  fill:c=>`<path d="${R} Z" fill="${c}" fill-opacity=".22"/><path d="${R}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`,
+  bold:c=>`<path d="${R}" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`,
+};
+const flag=`<svg class="flag" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="2" fill="#fff"/><rect x="8.3" y="2" width="3.4" height="16" fill="#E2282E"/><rect x="2" y="8.3" width="16" height="3.4" fill="#E2282E"/><g fill="#E2282E"><rect x="4" y="3.4" width="1.2" height="3.4"/><rect x="2.9" y="4.5" width="3.4" height="1.2"/><rect x="14.8" y="3.4" width="1.2" height="3.4"/><rect x="13.7" y="4.5" width="3.4" height="1.2"/><rect x="4" y="13.2" width="1.2" height="3.4"/><rect x="2.9" y="14.3" width="3.4" height="1.2"/><rect x="14.8" y="13.2" width="1.2" height="3.4"/><rect x="13.7" y="14.3" width="3.4" height="1.2"/></g></svg>`;
+
+// [bg, text, ridgeColor, subColor, font, weight, italic, ridgeStyle, sub, flag, name]
+const S2=[
+  ["#FFFFFF","#0B2A5B","#3B8BEB","#3B8BEB","Courgette",400,false,"line","APARTMENTS",false,"Script, like Andermatt"],
+  ["#1E63D6","#FFFFFF","#BFE0FB","#BFE0FB","Courgette",400,false,"line","APARTMENTS",false,"Script on royal"],
+  ["#EEF5FD","#1E63D6","#1E63D6","#5AA9F0","Merienda",700,false,"fill","APARTMENTS",false,"Rounded script, snowy ridge"],
+  ["#FFFFFF","#0B2A5B","#5AA9F0","#5AA9F0","Fraunces",700,true,"bold","APARTMENTS",false,"Italic serif, bold ridge"],
+  ["#0B2A5B","#FFFFFF","#8CC4F5","#8CC4F5","Fraunces",700,true,"fill","APARTMENTS",false,"Italic serif at night"],
+  ["#FFFFFF","#1E63D6","#8CC4F5","#0B2A5B","DM Serif Display",400,true,"line","APARTMENTS",false,"Elegant italic"],
+  ["#FFFFFF","#0B2A5B","#3B8BEB","#3B8BEB","Manrope",800,false,"line","APARTMENTS",false,"Clean sans + ridge"],
+  ["#3B8BEB","#FFFFFF","#FFFFFF","#DCEBFB","Bricolage Grotesque",700,false,"bold","APARTMENTS",false,"Friendly sans on sky"],
+  ["#EEF5FD","#0B2A5B","#3B8BEB","#3B8BEB","Playfair Display",700,true,"line","GEORGIA",true,"With Georgian flag"],
+  ["linear-gradient(180deg,#0B2A5B,#2F68C4)","#FFFFFF","#9FD0F8","#9FD0F8","Courgette",400,false,"fill","GUDAURI · GEORGIA",true,"Script + flag at dusk"],
+];
+document.getElementById("g2").innerHTML=S2.map(([bg,tx,rc,sc,font,w,it,rs,sub,fl,name],i)=>`
+  <article class="card">
+    <div class="stage" style="background:${bg}"><span class="num" style="color:${tx}">${String(i+11).padStart(2,"0")}</span>
+      <div class="am">
+        <svg class="ridge" viewBox="0 0 200 40" aria-hidden="true">${ridge[rs](rc)}</svg>
+        <div class="am-w" style="font-family:'${font}',serif;font-weight:${w};font-style:${it?"italic":"normal"};color:${tx};position:relative">Gudauri Stay${fl?flag:""}</div>
+        <div class="am-s" style="color:${sc}">${sub}</div>
+      </div>
+    </div>
+    <div class="meta">
+      <div class="app" style="background:${bg}"><div style="display:grid;justify-items:center;gap:1px"><svg viewBox="0 0 200 40" style="width:26px">${ridge.bold(rc)}</svg><span style="font-family:'${font}',serif;font-weight:${w};font-style:${it?"italic":"normal"};color:${tx};font-size:17px;line-height:1">G</span></div></div>
+      <div><b>${name}</b><span>${font}</span></div>${sw([solid(bg),tx,rc])}
+    </div>
+  </article>`).join("");
+</script>

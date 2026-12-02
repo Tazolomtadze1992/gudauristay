@@ -1,0 +1,110 @@
+<title>Gudauri Stay Ridge Wordmarks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Courgette&family=Kaushan+Script&family=Dancing+Script:wght@700&family=Yellowtail&family=Grand+Hotel&family=Norican&family=Oleo+Script:wght@700&family=Lobster+Two:ital,wght@1,700&family=Merienda:wght@700&family=Satisfy&family=Fraunces:ital,opsz,wght@1,9..144,700&family=Playfair+Display:ital,wght@1,700&display=swap">
+<style>
+/* Layout: snowy light page (single theme on purpose). Reference strip, then 20 numbered cards 2-up; each card is one wordmark + ridge treatment. */
+:root{
+  --page:#F5F9FD; --card:#FFFFFF; --line:#DCE6F1; --ink:#0B2140; --muted:#5D7290; --accent:#1E63D6;
+  --f-ui:"Geist",Inter,system-ui,-apple-system,sans-serif; --mono:"Geist Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+body{background:var(--page);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:44px 88px;display:grid;gap:28px}
+.kicker{font-family:var(--mono);font-size:12px;color:var(--muted)}
+h1{margin:6px 0 0;font-weight:600;font-size:clamp(30px,5vw,50px);letter-spacing:-0.045em;line-height:1.02;text-wrap:balance}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--muted);font-size:13.5px;align-items:center}
+.legend img{height:40px;width:auto;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.legend b{color:var(--ink);font-weight:600}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid;min-width:0}
+.stage{aspect-ratio:16/9;max-width:100%;display:grid;place-items:center;position:relative;overflow:hidden;padding:16px}
+.num{position:absolute;left:14px;top:12px;font-family:var(--mono);font-size:11px;opacity:.6}
+.meta{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}
+.meta b{font-weight:600;font-size:13.5px;display:block;line-height:1.25}
+.meta span{color:var(--muted);font-size:12px}
+.sw{display:flex;gap:3px;margin-left:auto}
+.sw i{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(11,33,64,.12)}
+
+.lk{display:grid;justify-items:center;padding-top:34px}
+.w{position:relative;font-size:58px;line-height:1.05;white-space:nowrap}
+.w svg.r{position:absolute;height:auto;overflow:visible}
+.s{font:600 12px/1 var(--f-ui);letter-spacing:.32em;padding-left:.32em;margin-top:10px}
+.flag{position:absolute;top:0;right:-.5em;width:.38em;height:.38em}
+@media (max-width:480px){.w{font-size:40px}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="kicker">gudauri stay / explore / v7 · style 2</div>
+    <h1>20 more: name + Caucasus ridge</h1>
+  </header>
+  <div class="legend"><img src="ref/andermatt.png" alt="Andermatt logo"><span>Reference. Now testing: <b>where the ridge sits</b>, <b>line vs filled vs snowcaps</b>, <b>10 scripts</b>, <b>Gudauri details</b> (gondola, sun, Kudebi peak).</span></div>
+  <div class="grid" id="g"></div>
+</div>
+
+<script>
+// Ridge drawings, viewBox 0 0 200 40, baseline y=40
+const LINE="M0 38 L20 27 L29 31 L50 11 L60 19 L69 15 L90 30 L103 24 L121 4 L135 16 L145 12 L168 30 L182 25 L200 38";
+const SIL="M0 40 L18 30 L26 33 L44 16 L52 22 L60 18 L76 31 L88 26 L104 6 L114 15 L122 12 L140 28 L152 24 L170 34 L184 30 L200 40 Z";
+const CAPS="M104 6 L112.9 14 L109 12.5 L106 15.5 L102.5 12.8 L97.6 14 Z M44 16 L52 22 L49 20.5 L46 23 L42 20.6 L37.6 22 Z";
+const BACK="M0 40 L30 22 L48 28 L70 10 L86 20 L100 14 L128 2 L150 20 L168 14 L200 40 Z";
+const KUD="M0 38 L40 30 L58 33 L96 3 L110 16 L122 12 L160 31 L200 38";
+const R={
+  line:(c)=>`<path d="${LINE}" fill="none" stroke="${c.r}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`,
+  bold:(c)=>`<path d="${LINE}" fill="none" stroke="${c.r}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`,
+  sil:(c)=>`<path d="${SIL}" fill="${c.r}"/>`,
+  snow:(c)=>`<path d="${SIL}" fill="${c.r}"/><path d="${CAPS}" fill="${c.snow}"/>`,
+  layers:(c)=>`<path d="${BACK}" fill="${c.r2}"/><path d="${SIL}" fill="${c.r}"/><path d="${CAPS}" fill="${c.snow}"/>`,
+  double:(c)=>`<path d="M0 34 L30 20 L48 25 L70 8 L86 17 L100 12 L128 1 L150 17 L168 12 L200 34" fill="none" stroke="${c.r2}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="${LINE}" fill="none" stroke="${c.r}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`,
+  kudebi:(c)=>`<path d="${KUD}" fill="none" stroke="${c.r}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`,
+  kudebiFill:(c)=>`<path d="${KUD} L200 40 L0 40 Z" fill="${c.r}"/><path d="M96 3 L106.8 13 L103 11.6 L99.5 14.6 L96 11.8 L92.4 13.6 L88.6 10.4 Z" fill="${c.snow}"/>`,
+  gondola:(c)=>`<path d="${LINE}" fill="none" stroke="${c.r}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 14 L196 -8" stroke="${c.r2}" stroke-width="1.2"/><path d="M148 -2.3 V2" stroke="${c.r2}" stroke-width="1.2"/><rect x="143.5" y="2" width="9" height="8" rx="2" fill="${c.r2}"/>`,
+  sun:(c)=>`<circle cx="150" cy="10" r="9" fill="${c.r2}"/><path d="${SIL}" fill="${c.r}"/><path d="${CAPS}" fill="${c.snow}"/>`,
+};
+// placement: [left%, width%, mode] mode "sit" = rests on letter tops, "float" = above
+const PL={right:[38,60,"sit"],center:[18,64,"sit"],left:[0,58,"sit"],full:[0,100,"sit"],floatR:[36,62,"float"],floatC:[16,68,"float"]};
+const flag=`<svg class="flag" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="2" fill="#fff"/><rect x="8.3" y="2" width="3.4" height="16" fill="#E2282E"/><rect x="2" y="8.3" width="16" height="3.4" fill="#E2282E"/><g fill="#E2282E"><rect x="4" y="3.4" width="1.2" height="3.4"/><rect x="2.9" y="4.5" width="3.4" height="1.2"/><rect x="14.8" y="3.4" width="1.2" height="3.4"/><rect x="13.7" y="4.5" width="3.4" height="1.2"/><rect x="4" y="13.2" width="1.2" height="3.4"/><rect x="2.9" y="14.3" width="3.4" height="1.2"/><rect x="14.8" y="13.2" width="1.2" height="3.4"/><rect x="13.7" y="14.3" width="3.4" height="1.2"/></g></svg>`;
+
+// [font, weight, italic, ridge, placement, bg, text, ridge, ridge2, snow, sub, subColor, flag, name]
+const V=[
+  ["Courgette",400,0,"snow","right","#FFFFFF","#0B2A5B","#8FB3D9","","#FFFFFF","APARTMENTS","#3B8BEB",1,"Closest to Andermatt, in blue"],
+  ["Courgette",400,0,"layers","center","#FFFFFF","#1E63D6","#5A8FD0","#C9DEF5","#FFFFFF","APARTMENTS","#0B2A5B",0,"Two mountain layers"],
+  ["Kaushan Script",400,0,"snow","right","#FFFFFF","#0B2A5B","#7FA9DC","","#FFFFFF","APARTMENTS","#3B8BEB",0,"Brushy script, snowcaps"],
+  ["Kaushan Script",400,0,"sil","right","#1E63D6","#FFFFFF","#8CC4F5","","#FFFFFF","APARTMENTS","#DCEBFB",0,"Brush script on royal"],
+  ["Dancing Script",700,0,"line","floatC","#FFFFFF","#0B2A5B","#3B8BEB","","","APARTMENTS","#3B8BEB",0,"Light & friendly"],
+  ["Dancing Script",700,0,"gondola","floatR","#EEF5FD","#1E63D6","#5AA9F0","#0B2A5B","","APARTMENTS","#0B2A5B",0,"Ridge + Gudauri gondola"],
+  ["Yellowtail",400,0,"snow","right","#FFFFFF","#1E63D6","#9DBCE0","","#FFFFFF","GUDAURI · GEORGIA","#0B2A5B",1,"Retro ski-poster script"],
+  ["Yellowtail",400,0,"layers","center","#0B2A5B","#FFFFFF","#4F7FC4","#2A4C82","#DCEBFB","APARTMENTS","#9FD0F8",0,"Night ridge, layered"],
+  ["Grand Hotel",400,0,"snow","right","#FFFFFF","#0B2A5B","#8FB3D9","","#FFFFFF","APARTMENTS","#3B8BEB",0,"Classic hotel script"],
+  ["Grand Hotel",400,0,"sun","center","linear-gradient(180deg,#6BBBF7,#1E63D6)","#FFFFFF","#DCEBFB","#FFFFFF","#6BBBF7","APARTMENTS","#FFFFFF",0,"Sunny day"],
+  ["Norican",400,0,"kudebi","floatR","#FFFFFF","#0B2A5B","#3B8BEB","","","APARTMENTS","#3B8BEB",0,"Kudebi peak, one line"],
+  ["Norican",400,0,"kudebiFill","right","#EEF5FD","#1E63D6","#7FA9DC","","#FFFFFF","APARTMENTS","#0B2A5B",1,"Kudebi peak, filled + flag"],
+  ["Oleo Script",700,0,"sil","right","#FFFFFF","#1E63D6","#A9C9EE","","","APARTMENTS","#0B2A5B",0,"Chunky script, soft ridge"],
+  ["Oleo Script",700,0,"bold","floatC","#3B8BEB","#FFFFFF","#FFFFFF","","","APARTMENTS","#DCEBFB",0,"Bold everything, on sky"],
+  ["Lobster Two",700,1,"double","floatR","#FFFFFF","#0B2A5B","#3B8BEB","#A9CDF7","","APARTMENTS","#3B8BEB",0,"Double ridge line"],
+  ["Merienda",700,0,"snow","full","#FFFFFF","#1E63D6","#B5CFEE","","#FFFFFF","APARTMENTS","#0B2A5B",0,"Ridge across the whole name"],
+  ["Satisfy",400,0,"line","right","#FFFFFF","#0B2A5B","#5AA9F0","","","APARTMENTS","#5AA9F0",1,"Thin, handwritten, delicate"],
+  ["Fraunces",700,1,"snow","right","#FFFFFF","#0B2A5B","#8FB3D9","","#FFFFFF","APARTMENTS","#3B8BEB",0,"Italic serif + snowcaps"],
+  ["Playfair Display",700,1,"layers","center","#EEF5FD","#0B2A5B","#5A8FD0","#C9DEF5","#FFFFFF","GUDAURI · GEORGIA","#3B8BEB",1,"Elegant + layered + flag"],
+  ["Courgette",400,0,"gondola","floatR","#0B2A5B","#FFFFFF","#8CC4F5","#FFFFFF","","APARTMENTS","#9FD0F8",0,"Gondola at night"],
+];
+const solid=c=>c.startsWith("linear")?c.match(/#[0-9A-F]{6}/gi).slice(-1)[0]:c;
+document.getElementById("g").innerHTML=V.map(([font,w,it,rk,pl,bg,tx,r,r2,snow,sub,sc,fl,name],i)=>{
+  const [l,wd,mode]=PL[pl];
+  const pos=mode==="sit"?`left:${l}%;width:${wd}%;bottom:calc(100% - .36em)`:`left:${l}%;width:${wd}%;bottom:calc(100% - .12em)`;
+  const c={r,r2,snow:snow||solid(bg)};
+  return `<article class="card">
+  <div class="stage" style="background:${bg}"><span class="num" style="color:${tx}">${String(i+1).padStart(2,"0")}</span>
+    <div class="lk">
+      <div class="w" style="font-family:'${font}',cursive;font-weight:${w};font-style:${it?"italic":"normal"};color:${tx}">
+        <svg class="r" viewBox="0 0 200 40" style="${pos}" aria-hidden="true">${R[rk](c)}</svg>
+        <span style="position:relative;-webkit-text-stroke:.07em ${solid(bg)};paint-order:stroke fill">Gudauri Stay</span>${fl?flag:""}
+      </div>
+      <div class="s" style="color:${sc}">${sub}</div>
+    </div>
+  </div>
+  <div class="meta"><div><b>${name}</b><span>${font}</span></div><div class="sw">${[solid(bg),tx,r,r2].filter(Boolean).map(x=>`<i style="background:${x}" title="${x}"></i>`).join("")}</div></div>
+</article>`}).join("");
+</script>

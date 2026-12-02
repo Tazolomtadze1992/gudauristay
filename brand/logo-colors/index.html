@@ -1,0 +1,115 @@
+<title>Gudauri Stay Colours</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: light, snowy page (single theme on purpose: the subject is blue + white). Mark switcher on top, 20 palette cards in a 4-up grid. */
+:root{
+  --page:#F5F9FD; --card:#FFFFFF; --line:#DCE6F1; --ink:#0B2140; --muted:#5D7290; --accent:#1E63D6;
+  --f-ui:"Geist",Inter,system-ui,-apple-system,sans-serif; --mono:"Geist Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+body{background:var(--page);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:48px 88px;display:grid;gap:28px}
+.top{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between}
+.kicker{font-family:var(--mono);font-size:12px;color:var(--muted)}
+h1{margin:6px 0 0;font-weight:600;font-size:clamp(30px,5vw,50px);letter-spacing:-0.045em;line-height:1.02;text-wrap:balance}
+.seg{display:inline-flex;background:#E6EEF8;border-radius:12px;padding:4px;gap:4px}
+.seg button{font:500 14px/1 var(--f-ui);border:0;background:transparent;color:var(--muted);padding:9px 14px;border-radius:9px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.seg button svg{width:18px;height:18px;--f:currentColor;--b:currentColor;--far:currentColor}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(11,33,64,.08),0 2px 8px rgba(11,33,64,.06)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid;min-width:0}
+.stage{aspect-ratio:1/1;max-width:100%;display:grid;place-content:center;justify-items:center;gap:14px;position:relative}
+.stage .mk{width:96px;height:96px}
+svg{overflow:visible}
+.stage .wm{font-weight:600;font-size:21px;letter-spacing:-0.04em;white-space:nowrap}
+.num{position:absolute;left:14px;top:12px;font-family:var(--mono);font-size:11px;opacity:.55}
+.meta{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}
+.meta b{font-weight:600;font-size:13.5px;letter-spacing:-0.01em;display:block;line-height:1.2}
+.sw{display:flex;gap:3px;margin-top:4px}
+.sw i{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(11,33,64,.12)}
+.icons{margin-left:auto;display:flex;align-items:center;gap:6px}
+.app{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(11,33,64,.08)}
+.app svg{width:22px;height:22px}
+.fav{width:16px;height:16px;border-radius:4px;display:grid;place-items:center}
+.fav svg{width:11px;height:11px}
+.foot{color:var(--muted);font-size:13px}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <!-- 03 Range -->
+  <symbol id="m03" viewBox="0 0 100 100"><path style="fill:var(--b)" d="M68 34 L98 84 H38 Z"/><path style="fill:var(--f)" d="M36 16 L74 84 H-2 Z"/></symbol>
+  <!-- A Three peaks -->
+  <symbol id="mA" viewBox="0 0 100 100"><path style="fill:var(--far)" d="M76 40 L100 84 H52 Z"/><path style="fill:var(--b)" d="M58 26 L90 84 H26 Z"/><path style="fill:var(--f)" d="M32 16 L70 84 H-6 Z"/></symbol>
+  <!-- C Cut (one colour, gap) -->
+  <symbol id="mC" viewBox="0 0 100 100"><mask id="kc" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120"><rect x="-10" y="-10" width="120" height="120" fill="#fff"/><path d="M36 16 L74 84 H-2 Z" fill="#000" stroke="#000" stroke-width="10" stroke-linejoin="round"/></mask><path style="fill:var(--f)" mask="url(#kc)" d="M68 32 L99 84 H37 Z"/><path style="fill:var(--f)" d="M36 16 L74 84 H-2 Z"/></symbol>
+</defs>
+</svg>
+
+<div class="wrap">
+  <div class="top">
+    <div><div class="kicker">gudauri stay / colour / v5</div><h1>20 blues. Pick a sky.</h1></div>
+    <div class="seg" role="group" aria-label="Mark">
+      <button id="b03" aria-pressed="true" data-m="m03"><svg viewBox="0 0 100 100"><use href="#m03"/></svg>03</button>
+      <button id="bA" aria-pressed="false" data-m="mA"><svg viewBox="0 0 100 100"><use href="#mA"/></svg>A</button>
+      <button id="bC" aria-pressed="false" data-m="mC"><svg viewBox="0 0 100 100"><use href="#mC"/></svg>C</button>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="foot">Switch the mark at the top: every palette updates. Hex codes are in the swatches (hover).</p>
+</div>
+
+<script>
+// name, background, front peak, back peak, far peak, wordmark
+const P=[
+  ["Gudauri Sky","#3B8BEB","#FFFFFF","#A9CDF7","#7DB2F2","#FFFFFF"],
+  ["Snow Day","#FFFFFF","#1E63D6","#8FB8F2","#C7DBF8","#0E2A5C"],
+  ["Deep Caucasus","#0B2A5B","#FFFFFF","#5B8DDB","#2F5DA3","#FFFFFF"],
+  ["Glacier","#E6F2FB","#0F4C81","#6FA8DC","#A9CCEB","#0F4C81"],
+  ["Azure","#0A6CFF","#FFFFFF","#7AB0FF","#4A90FF","#FFFFFF"],
+  ["Frost","#FFFFFF","#2E9BEA","#9BD0F5","#CFE8FA","#12304F"],
+  ["Night Snow","#081830","#EAF2FF","#4F7FC4","#2A4C82","#EAF2FF"],
+  ["Cobalt","#1546B8","#FFFFFF","#7FA2F0","#4B74DA","#FFFFFF"],
+  ["Ice","#CDE6F7","#0B3D74","#4E8CCB","#8CB9E3","#0B3D74"],
+  ["Morning","#8CC8F5","#FFFFFF","#0E4E96","#3F7FC6","#0B2A5B"],
+  ["Navy & Snow","#FFFFFF","#0B2A5B","#3B8BEB","#9CC5F4","#0B2A5B"],
+  ["Cyan Glacier","#00A0DE","#FFFFFF","#9ADDF6","#5CC6EC","#FFFFFF"],
+  ["Slate Blue","#2C3E55","#FFFFFF","#8FB3D9","#5A7FA8","#FFFFFF"],
+  ["Powder","#FFFFFF","#5AA9F0","#1E63D6","#0B2A5B","#1E63D6"],
+  ["Ultramarine","#2A3BD6","#FFFFFF","#9AA4F5","#6470E8","#FFFFFF"],
+  ["Sky Fade","linear-gradient(180deg,#6BBBF7 0%,#1E63D6 100%)","#FFFFFF","rgba(255,255,255,.5)","rgba(255,255,255,.25)","#FFFFFF"],
+  ["Dusk","linear-gradient(180deg,#0B2A5B 0%,#2F68C4 100%)","#FFFFFF","#8FB8F2","#5B8DDB","#FFFFFF"],
+  ["Blue on Blue","#DCEBFB","#1E63D6","rgba(30,99,214,.45)","rgba(30,99,214,.2)","#1E63D6"],
+  ["Pure Snow","#1E63D6","#FFFFFF","rgba(255,255,255,.55)","rgba(255,255,255,.28)","#FFFFFF"],
+  ["Sky Peak","#0B2A5B","#5BB2F5","#FFFFFF","#9CC5F4","#FFFFFF"],
+];
+const solid=c=>c.startsWith("linear")?c.match(/#[0-9A-F]{6}/gi).slice(-1)[0]:c;
+const vars=p=>`--f:${p[2]};--b:${p[3]};--far:${p[4]}`;
+const sw=c=>`<i style="background:${c}" title="${c}"></i>`;
+function render(m){
+  document.getElementById("grid").innerHTML=P.map((p,i)=>`
+  <article class="card">
+    <div class="stage" style="background:${p[1]};color:${p[5]};${vars(p)}">
+      <span class="num">${String(i+1).padStart(2,"0")}</span>
+      <svg class="mk" viewBox="0 0 100 100" aria-hidden="true"><use href="#${m}"/></svg>
+      <div class="wm">Gudauri Stay</div>
+    </div>
+    <div class="meta">
+      <div><b>${p[0]}</b><div class="sw">${sw(solid(p[1]))}${sw(p[2])}${sw(p[3])}${p[5]!==p[2]?sw(p[5]):""}</div></div>
+      <div class="icons">
+        <div class="app" style="background:${p[1]};${vars(p)}"><svg viewBox="0 0 100 100"><use href="#${m}"/></svg></div>
+        <div class="fav" style="background:${solid(p[1])};${vars(p)}"><svg viewBox="0 0 100 100"><use href="#${m}"/></svg></div>
+      </div>
+    </div>
+  </article>`).join("");
+}
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  render(b.dataset.m);
+}));
+render("m03");
+</script>

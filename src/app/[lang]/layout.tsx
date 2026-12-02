@@ -1,0 +1,46 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Manrope, Noto_Sans_Georgian } from "next/font/google";
+import { CurrencyProvider } from "@/components/currency";
+import { Footer } from "@/components/footer";
+import { Header } from "@/components/header";
+import { hasLocale, locales } from "@/i18n/config";
+import { getDictionary } from "@/i18n/get-dictionary";
+import { getRates } from "@/lib/rates";
+import "../globals.css";
+
+const manrope = Manrope({ subsets: ["latin", "cyrillic"], variable: "--font-manrope" });
+const georgian = Noto_Sans_Georgian({ subsets: ["georgian"], variable: "--font-georgian" });
+
+export function generateStaticParams() {
+  return locales.map((lang) => ({ lang }));
+}
+
+export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!hasLocale(lang)) return {};
+  const dict = await getDictionary(lang);
+  return {
+    title: dict.meta.title,
+    description: dict.meta.description,
+    alternates: { languages: Object.fromEntries(locales.map((l) => [l, `/${l}`])) },
+  };
+}
+
+export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+  const [dict, rates] = await Promise.all([getDictionary(lang), getRates()]);
+
+  return (
+    <html lang={lang} className={`${manrope.variable} ${georgian.variable}`}>
+      <body className="min-h-dvh">
+        <CurrencyProvider rates={rates} defaultCurrency={lang === "ka" ? "GEL" : "USD"}>
+          <Header lang={lang} nav={dict.nav} t={dict.header} />
+          <main>{children}</main>
+          <Footer lang={lang} dict={dict} />
+        </CurrencyProvider>
+      </body>
+    </html>
+  );
+}

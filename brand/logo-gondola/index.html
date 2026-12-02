@@ -1,0 +1,231 @@
+<title>Gudauri Stay Gondola</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Dancing+Script:wght@700&family=Courgette&family=Kaushan+Script&family=Yellowtail&family=Grand+Hotel&family=Satisfy&family=Manrope:wght@800&display=swap">
+<style>
+/* Layout: snowy light page (single theme on purpose). 20 numbered cards, 2-up. Every drawing is measured against the real rendered wordmark, so cabins, cables and ridges line up with the letters. */
+:root{
+  --page:#F5F9FD; --card:#FFFFFF; --line:#DCE6F1; --ink:#0B2140; --muted:#5D7290; --accent:#1E63D6;
+  --f-ui:"Geist",Inter,system-ui,-apple-system,sans-serif; --mono:"Geist Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+body{background:var(--page);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:44px 88px;display:grid;gap:28px}
+.kicker{font-family:var(--mono);font-size:12px;color:var(--muted)}
+h1{margin:6px 0 0;font-weight:600;font-size:clamp(30px,5vw,50px);letter-spacing:-0.045em;line-height:1.02;text-wrap:balance}
+.lede{color:var(--muted);margin:6px 0 0}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid;min-width:0}
+.stage{aspect-ratio:16/9;max-width:100%;display:grid;place-items:center;position:relative;overflow:hidden;padding:16px}
+.num{position:absolute;left:14px;top:12px;font-family:var(--mono);font-size:11px;opacity:.6}
+.meta{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}
+.meta b{font-weight:600;font-size:13.5px;display:block;line-height:1.25}
+.meta span{color:var(--muted);font-size:12px}
+.sw{display:flex;gap:3px;margin-left:auto}
+.sw i{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(11,33,64,.12)}
+.ic{flex:none;display:block}
+
+.lk{display:flex;align-items:center;gap:18px;padding-top:40px}
+.lk.stack{flex-direction:column;gap:0}
+.wbox{display:grid;justify-items:center}
+.w{position:relative;font-size:56px;line-height:1.1;white-space:nowrap}
+.w>svg.ov{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.w>.txt{position:relative;paint-order:stroke fill}
+.s{font:600 12px/1 var(--f-ui);letter-spacing:.32em;padding-left:.32em;margin-top:10px}
+.mark{flex:none}
+@media (max-width:480px){.w{font-size:38px}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="kicker">gudauri stay / explore / v8 · საბაგირო</div>
+    <h1>20 gondola ideas</h1>
+    <p class="lede">Built from 06. Cable, cabins, ridge, and where they meet the name. No flags.</p>
+  </header>
+  <div class="grid" id="g"></div>
+</div>
+
+<script>
+// ---------- shapes ----------
+// ridge points normalized: u 0..1 left→right, v 0 top..1 bottom
+const RIDGE=[[0,1],[.1,.68],[.145,.79],[.25,.21],[.3,.44],[.345,.32],[.45,.76],[.515,.59],[.605,0],[.675,.35],[.725,.24],[.84,.76],[.91,.62],[1,1]];
+const BACKR=[[0,1],[.15,.5],[.24,.66],[.35,.18],[.43,.47],[.5,.32],[.64,0],[.75,.47],[.84,.32],[1,1]];
+const KUD=[[0,.94],[.2,.71],[.29,.79],[.48,0],[.55,.38],[.61,.26],[.8,.82],[1,.94]];
+
+const NS="http://www.w3.org/2000/svg";
+function ridgeSVG(r,X,Y){
+  const pts=(r.shape==="kudebi"?KUD:RIDGE);
+  const x0=X(r.x0),x1=X(r.x1),base=Y(r.base),h=Y(r.h);
+  const P=([u,v])=>[x0+u*(x1-x0),base-(1-v)*h];
+  const poly=a=>a.map(P).map(p=>p.map(n=>n.toFixed(1)).join(" ")).join(" L");
+  const sw=(r.sw||.032)*Y(1);
+  let out="";
+  if(r.type==="layers"){
+    const B=([u,v])=>[x0-0.04*(x1-x0)+u*(x1-x0)*1.06,base-(1-v)*h*1.18];
+    out+=`<path d="M${BACKR.map(B).map(p=>p.join(" ")).join(" L")} Z" fill="${r.c2}"/>`;
+  }
+  if(r.type==="line"||r.type==="bold") out+=`<path d="M${poly(pts)}" fill="none" stroke="${r.c}" stroke-width="${r.type==="bold"?sw*1.8:sw}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  else {
+    out+=`<path d="M${poly(pts)} Z" fill="${r.c}"/>`;
+    if(r.type==="snow"||r.type==="layers"){
+      // snowcap on each local peak
+      pts.forEach((p,i)=>{
+        if(i===0||i===pts.length-1) return;
+        const a=pts[i-1],b=pts[i+1]; if(!(p[1]<a[1]&&p[1]<b[1])) return;
+        if(p[1]>.4) return;
+        const f=.38, L=[p[0]+(a[0]-p[0])*f,p[1]+(a[1]-p[1])*f], Rr=[p[0]+(b[0]-p[0])*f,p[1]+(b[1]-p[1])*f];
+        const m1=[(p[0]+L[0])/2,(L[1]+p[1])/2+.12], m2=[(p[0]+Rr[0])/2,(Rr[1]+p[1])/2+.14], mid=[p[0],Math.max(L[1],Rr[1])-.04];
+        out+=`<path d="M${[p,Rr,m2,mid,m1,L].map(P).map(q=>q.join(" ")).join(" L")} Z" fill="${r.snow}"/>`;
+      });
+    }
+  }
+  return out;
+}
+function cableFn(c,X,Y){
+  const A=[X(c.from[0]),Y(c.from[1])],B=[X(c.to[0]),Y(c.to[1])];
+  const C=[(A[0]+B[0])/2,(A[1]+B[1])/2+Y(c.sag||0)];
+  const at=t=>[(1-t)**2*A[0]+2*(1-t)*t*C[0]+t*t*B[0],(1-t)**2*A[1]+2*(1-t)*t*C[1]+t*t*B[1]];
+  const atX=x=>{let lo=0,hi=1;for(let k=0;k<30;k++){const m=(lo+hi)/2;(at(m)[0]<x)?lo=m:hi=m;}return at((lo+hi)/2);};
+  return {A,B,C,at,atX};
+}
+function cabinSVG(P,k,Y){
+  const s=Y((k.size||.2)*1.45), hl=Y(.09), c=k.c, win=k.win, x=P[0], y=P[1];
+  let o=`<circle cx="${x}" cy="${y}" r="${s*.09}" fill="${c}"/><path d="M${x} ${y} V${y+hl}" stroke="${c}" stroke-width="${s*.09}" stroke-linecap="round"/>`;
+  const top=y+hl;
+  if(k.style==="egg"){
+    o+=`<path d="M${x-s*.5} ${top+s*.45} C${x-s*.5} ${top-s*.05} ${x+s*.5} ${top-s*.05} ${x+s*.5} ${top+s*.45} C${x+s*.5} ${top+s*1.05} ${x-s*.5} ${top+s*1.05} ${x-s*.5} ${top+s*.45} Z" fill="${c}"/>`;
+    o+=`<rect x="${x-s*.36}" y="${top+s*.26}" width="${s*.72}" height="${s*.24}" rx="${s*.08}" fill="${win}"/>`;
+  } else if(k.style==="chair"){
+    const L=Y(.3);
+    o=`<circle cx="${x}" cy="${y}" r="${s*.09}" fill="${c}"/><path d="M${x} ${y} V${y+L} M${x-s*.45} ${y+L} H${x+s*.35} M${x-s*.45} ${y+L} V${y+L-s*.5}" stroke="${c}" stroke-width="${s*.13}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+  } else if(k.style==="classic"){
+    o+=`<path d="M${x-s*.42} ${top} H${x+s*.42} L${x+s*.52} ${top+s*1.05} H${x-s*.52} Z" fill="${c}" stroke="${c}" stroke-width="${s*.08}" stroke-linejoin="round"/>`;
+    o+=`<rect x="${x-s*.36}" y="${top+s*.2}" width="${s*.72}" height="${s*.3}" rx="${s*.04}" fill="${win}"/>`;
+  } else { // modern
+    o+=`<rect x="${x-s*.5}" y="${top}" width="${s}" height="${s*1.06}" rx="${s*.28}" fill="${c}"/>`;
+    o+=`<rect x="${x-s*.36}" y="${top+s*.2}" width="${s*.72}" height="${s*.3}" rx="${s*.08}" fill="${win}"/>`;
+  }
+  return o;
+}
+function towerSVG(xpx,yTop,yGround,c,Y){
+  const w=Y(.12);
+  return `<path d="M${xpx-w} ${yGround} L${xpx} ${yTop+Y(.02)} L${xpx+w} ${yGround} M${xpx-w*.55} ${(yTop+yGround)/2+Y(.06)} H${xpx+w*.55} M${xpx-Y(.07)} ${yTop} H${xpx+Y(.07)}" stroke="${c}" stroke-width="${Y(.028)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+
+// ---------- app icon (48x48) ----------
+function icon(v,size=38){
+  const bg=v.iconBg||v.bg, fg=v.iconFg||v.text, r2=v.iconRidge||(v.ridge&&v.ridge.c)||fg, win=v.iconWin||bg;
+  const solid=bg.startsWith("linear")?bg.match(/#[0-9A-F]{6}/gi).slice(-1)[0]:bg;
+  return `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true">
+    <rect width="48" height="48" rx="12" fill="${solid}" stroke="rgba(11,33,64,.08)"/>
+    <path d="M0 40 L10 33 L15 36 L24 26 L29 30 L33 28 L42 35 L48 32 V48 H0 Z" fill="${r2}" opacity=".9"/>
+    <path d="M4 22 L44 9" stroke="${fg}" stroke-width="1.6"/>
+    <path d="M30 13.5 V17" stroke="${fg}" stroke-width="1.6" stroke-linecap="round"/>
+    <rect x="24.5" y="17" width="11" height="11.5" rx="3" fill="${fg}"/>
+    <rect x="26" y="19.3" width="8" height="3.3" rx="1" fill="${win}"/>
+  </svg>`;
+}
+
+// ---------- the 20 variants ----------
+// coordinates: x as fraction of word width, y in em from the top of the word box (negative = above)
+const DS={f:"Dancing Script",w:700}, CG={f:"Courgette",w:400}, KS={f:"Kaushan Script",w:400}, YT={f:"Yellowtail",w:400}, GH={f:"Grand Hotel",w:400}, SF={f:"Satisfy",w:400}, MN={f:"Manrope",w:800};
+const V=[
+ {n:"06, refined",font:DS,bg:"#FFFFFF",text:"#0B2A5B",sub:"#3B8BEB",
+  ridge:{type:"line",c:"#5AA9F0",x0:.32,x1:.98,base:.2,h:.5},
+  cable:{from:[.12,-.35],to:[1.04,-.92],c:"#0B2A5B",w:.024},cabins:[{t:.72,style:"modern",c:"#0B2A5B",win:"#FFFFFF"}]},
+ {n:"Sagging cable, two cabins",font:DS,bg:"#EEF5FD",text:"#1E63D6",sub:"#0B2A5B",
+  ridge:{type:"snow",c:"#A9C9EE",snow:"#FFFFFF",x0:.08,x1:.95,base:.22,h:.5},
+  cable:{from:[-.02,-.72],to:[1.02,-.72],sag:.38,c:"#0B2A5B",w:.022},cabins:[{t:.3,style:"modern",c:"#0B2A5B",win:"#EEF5FD"},{t:.72,style:"modern",c:"#1E63D6",win:"#EEF5FD"}]},
+ {n:"The cabin is the i-dot",font:DS,bg:"#FFFFFF",text:"#0B2A5B",sub:"#3B8BEB",idot:{slope:-.3,c:"#0B2A5B",win:"#FFFFFF",cable:"#3B8BEB",style:"modern"},
+  ridge:{type:"line",c:"#A9CDF7",x0:.5,x1:1,base:.22,h:.4}},
+ {n:"i-dot cabin, clean sans",font:MN,lower:true,bg:"#FFFFFF",text:"#0B2A5B",sub:"#3B8BEB",idot:{slope:-.12,c:"#1E63D6",win:"#FFFFFF",cable:"#1E63D6",style:"modern"}},
+ {n:"Cable runs through the name",font:DS,bg:"#FFFFFF",text:"#0B2A5B",sub:"#3B8BEB",halo:true,
+  ridge:{type:"snow",c:"#BCD5F1",snow:"#FFFFFF",x0:.45,x1:1.02,base:.3,h:.62},
+  cable:{from:[-.06,.95],to:[1.08,-.85],c:"#1E63D6",w:.024},cabins:[{t:.9,style:"modern",c:"#1E63D6",win:"#FFFFFF"}]},
+ {n:"With a lift tower",font:CG,bg:"#FFFFFF",text:"#0B2A5B",sub:"#3B8BEB",
+  ridge:{type:"snow",c:"#A9C9EE",snow:"#FFFFFF",x0:.04,x1:.98,base:.22,h:.48},
+  cable:{from:[.0,-.3],to:[1.04,-.95],c:"#0B2A5B",w:.022},tower:{x:.1,c:"#0B2A5B",ground:-.05},cabins:[{t:.75,style:"modern",c:"#0B2A5B",win:"#FFFFFF"}]},
+ {n:"Retro chairlift",font:KS,bg:"#FFFFFF",text:"#1E63D6",sub:"#0B2A5B",
+  ridge:{type:"line",c:"#8CC4F5",x0:.1,x1:.96,base:.22,h:.48},
+  cable:{from:[0,-.6],to:[1.04,-1.05],c:"#0B2A5B",w:.022},cabins:[{t:.45,style:"chair",c:"#0B2A5B"},{t:.78,style:"chair",c:"#0B2A5B"}]},
+ {n:"Round cabins",font:YT,bg:"#EEF5FD",text:"#0B2A5B",sub:"#3B8BEB",
+  ridge:{type:"snow",c:"#9DBCE0",snow:"#FFFFFF",x0:.2,x1:1,base:.2,h:.5},
+  cable:{from:[-.03,-.8],to:[1.03,-.8],sag:.3,c:"#1E63D6",w:.02},cabins:[{t:.22,style:"egg",c:"#1E63D6",win:"#EEF5FD",size:.16},{t:.5,style:"egg",c:"#1E63D6",win:"#EEF5FD",size:.16},{t:.78,style:"egg",c:"#1E63D6",win:"#EEF5FD",size:.16}]},
+ {n:"Night ride, lit window",font:DS,bg:"#0B2A5B",text:"#FFFFFF",sub:"#9FD0F8",iconWin:"#9FD0F8",
+  ridge:{type:"layers",c:"#3E6DB5",c2:"#24467F",snow:"#DCEBFB",x0:.24,x1:1,base:.22,h:.55},
+  cable:{from:[.05,-.4],to:[1.04,-.98],c:"#9FD0F8",w:.022},cabins:[{t:.68,style:"modern",c:"#FFFFFF",win:"#9FD0F8"}]},
+ {n:"White on royal",font:CG,bg:"#1E63D6",text:"#FFFFFF",sub:"#DCEBFB",iconRidge:"#8CC4F5",
+  ridge:{type:"snow",c:"#5A93E6",snow:"#FFFFFF",x0:.3,x1:1,base:.22,h:.5},
+  cable:{from:[.05,-.45],to:[1.04,-.95],c:"#FFFFFF",w:.022},cabins:[{t:.7,style:"modern",c:"#FFFFFF",win:"#1E63D6"}]},
+ {n:"Blue-sky day",font:GH,bg:"linear-gradient(180deg,#6BBBF7,#1E63D6)",text:"#FFFFFF",sub:"#FFFFFF",iconRidge:"#DCEBFB",
+  ridge:{type:"line",c:"#FFFFFF",x0:.06,x1:.96,base:.22,h:.5},
+  cable:{from:[0,-.5],to:[1.04,-1.0],c:"#FFFFFF",w:.022},cabins:[{t:.62,style:"modern",c:"#FFFFFF",win:"#3B8BEB"}]},
+ {n:"Arriving: cable goes down",font:DS,bg:"#FFFFFF",text:"#0B2A5B",sub:"#3B8BEB",
+  ridge:{type:"snow",c:"#A9C9EE",snow:"#FFFFFF",x0:0,x1:.6,base:.22,h:.55},
+  cable:{from:[-.04,-1.05],to:[1.05,-.25],c:"#0B2A5B",w:.022},cabins:[{t:.8,style:"modern",c:"#0B2A5B",win:"#FFFFFF"}]},
+ {n:"Icon + name",font:DS,bg:"#FFFFFF",text:"#0B2A5B",sub:"#3B8BEB",mode:"icon",iconBg:"#1E63D6",iconFg:"#FFFFFF",iconRidge:"#8CC4F5"},
+ {n:"Icon + name, on ice",font:CG,bg:"#EEF5FD",text:"#1E63D6",sub:"#0B2A5B",mode:"icon",iconBg:"#FFFFFF",iconFg:"#0B2A5B",iconRidge:"#A9C9EE",iconWin:"#FFFFFF"},
+ {n:"Two cables, one cabin",font:DS,bg:"#FFFFFF",text:"#1E63D6",sub:"#0B2A5B",
+  ridge:{type:"line",c:"#8CC4F5",x0:.3,x1:.98,base:.2,h:.5},
+  cable:{from:[.08,-.38],to:[1.04,-.92],c:"#0B2A5B",w:.02,double:true},cabins:[{t:.7,style:"modern",c:"#0B2A5B",win:"#FFFFFF"}]},
+ {n:"Minimal: just the ride",font:SF,bg:"#FFFFFF",text:"#0B2A5B",sub:"#3B8BEB",
+  cable:{from:[.25,-.3],to:[1.02,-.7],c:"#3B8BEB",w:.018},cabins:[{t:.8,style:"modern",c:"#3B8BEB",win:"#FFFFFF",size:.17}]},
+ {n:"Bold sans on sky",font:MN,lower:true,bg:"#3B8BEB",text:"#FFFFFF",sub:"#DCEBFB",iconRidge:"#BFE0FB",
+  ridge:{type:"bold",c:"#BFE0FB",x0:.36,x1:1,base:.18,h:.42},
+  cable:{from:[.1,-.35],to:[1.03,-.85],c:"#FFFFFF",w:.024},cabins:[{t:.68,style:"modern",c:"#FFFFFF",win:"#3B8BEB"}]},
+ {n:"Classic cabin, swinging off the end",font:KS,bg:"#FFFFFF",text:"#0B2A5B",sub:"#3B8BEB",halo:true,
+  ridge:{type:"snow",c:"#B5CFEE",snow:"#FFFFFF",x0:.4,x1:.98,base:.26,h:.55},
+  cable:{from:[.0,.9],to:[1.14,-.6],c:"#1E63D6",w:.022},cabins:[{t:.93,style:"classic",c:"#1E63D6",win:"#FFFFFF"}]},
+ {n:"Up to Kudebi peak",font:DS,bg:"#FFFFFF",text:"#0B2A5B",sub:"#3B8BEB",
+  ridge:{type:"line",c:"#3B8BEB",shape:"kudebi",x0:.12,x1:1,base:.22,h:.7,sw:.036},
+  cable:{from:[.02,-.18],to:[.56,-.62],c:"#0B2A5B",w:.022},cabins:[{t:.55,style:"modern",c:"#0B2A5B",win:"#FFFFFF",size:.17}]},
+ {n:"Layered snowy ridge",font:KS,bg:"#FFFFFF",text:"#0B2A5B",sub:"#3B8BEB",
+  ridge:{type:"layers",c:"#7FA9DC",c2:"#CFE0F4",snow:"#FFFFFF",x0:.26,x1:1,base:.24,h:.55},
+  cable:{from:[.04,-.42],to:[1.04,-.98],c:"#0B2A5B",w:.022},cabins:[{t:.66,style:"modern",c:"#0B2A5B",win:"#FFFFFF"}]},
+];
+
+const solid=c=>c.startsWith("linear")?c.match(/#[0-9A-F]{6}/gi).slice(-1)[0]:c;
+const g=document.getElementById("g");
+g.innerHTML=V.map((v,i)=>{
+  const word=(v.lower?"gudaurı stay":"Gudaurı Stay").replace("ı",'<span class="ii">ı</span>');
+  const txt=v.idot?word:(v.lower?"gudauri stay":"Gudauri Stay");
+  const w=`<div class="wbox"><div class="w" data-i="${i}" style="font-family:'${v.font.f}',cursive;font-weight:${v.font.w};color:${v.text}"><svg class="ov"></svg><span class="txt" style="-webkit-text-stroke:${v.halo?.07:.05}em ${solid(v.bg)}">${txt}</span><span class="bl" style="display:inline-block;width:0;height:0;vertical-align:baseline"></span></div><div class="s" style="color:${v.sub}">APARTMENTS</div></div>`;
+  const inner=v.mode==="icon"?`<div class="lk" style="padding-top:0">${icon(v,92)}${w}</div>`:`<div class="lk stack">${w}</div>`;
+  return `<article class="card"><div class="stage" style="background:${v.bg}"><span class="num" style="color:${v.text}">${String(i+1).padStart(2,"0")}</span>${inner}</div>
+  <div class="meta">${icon(v)}<div><b>${v.n}</b><span>${v.font.f}</span></div><div class="sw">${[solid(v.bg),v.text,v.ridge&&v.ridge.c].filter(Boolean).map(x=>`<i style="background:${x}" title="${x}"></i>`).join("")}</div></div></article>`;
+}).join("");
+
+function drawAll(){
+  document.querySelectorAll(".w").forEach(el=>{
+    const v=V[+el.dataset.i]; const svg=el.querySelector("svg.ov");
+    const fs=parseFloat(getComputedStyle(el).fontSize), W=el.querySelector(".txt").offsetWidth, H=el.offsetHeight;
+    svg.setAttribute("width",W); svg.setAttribute("height",H); svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+    const X=f=>f*W, Y=e=>e*fs; let o="";
+    if(v.ridge) o+=ridgeSVG(v.ridge,X,Y);
+    if(v.cable){
+      const c=cableFn(v.cable,X,Y), sw=Y(v.cable.w);
+      if(v.tower){const tx=X(v.tower.x),ty=c.atX(tx)[1];o+=towerSVG(tx,ty,Y(v.tower.ground)+Y(.4),v.tower.c,Y);}
+      o+=`<path d="M${c.A.join(" ")} Q${c.C.join(" ")} ${c.B.join(" ")}" fill="none" stroke="${v.cable.c}" stroke-width="${sw}" stroke-linecap="round"/>`;
+      if(v.cable.double) o+=`<path d="M${c.A[0]} ${c.A[1]-Y(.07)} Q${c.C[0]} ${c.C[1]-Y(.07)} ${c.B[0]} ${c.B[1]-Y(.07)}" fill="none" stroke="${v.cable.c}" stroke-width="${sw*.8}" stroke-linecap="round"/>`;
+      (v.cabins||[]).forEach(k=>{o+=cabinSVG(c.at(k.t),k,Y);});
+    }
+    if(v.idot){
+      // place the cabin exactly where the dot of the i would be
+      const ii=el.querySelector(".ii").getBoundingClientRect(), box=el.getBoundingClientRect(), bl=el.querySelector(".bl").getBoundingClientRect();
+      const ctx=document.createElement("canvas").getContext("2d"); ctx.font=`${v.font.w} ${fs}px '${v.font.f}'`;
+      const m=ctx.measureText("ı"), xh=m.actualBoundingBoxAscent;
+      const slant=v.font.f==="Manrope"?0:Y(.07);
+      const cx=ii.left-box.left+ii.width/2+slant, baseY=bl.top-box.top;
+      const s=Y(.19*1.45), bottom=baseY-xh-Y(.07), top=bottom-s*1.06, grip=top-Y(.09);
+      const k=v.idot, x0=X(-.03), x1=X(1.03);
+      o+=`<path d="M${x0} ${grip+(x0-cx)*k.slope} L${x1} ${grip+(x1-cx)*k.slope}" stroke="${k.cable}" stroke-width="${Y(.022)}" stroke-linecap="round"/>`;
+      o+=cabinSVG([cx,grip],{style:k.style,c:k.c,win:k.win,size:.19},Y);
+    }
+    svg.innerHTML=o;
+  });
+}
+const fontsToLoad=[...new Set(V.map(v=>`${v.font.w} 56px '${v.font.f}'`))];
+Promise.all(fontsToLoad.map(f=>document.fonts.load(f).catch(()=>{}))).then(()=>document.fonts.ready).then(drawAll);
+let rt; addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(drawAll,120);});
+</script>

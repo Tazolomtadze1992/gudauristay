@@ -1,0 +1,224 @@
+<title>Gudauri Stay Logo Research</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Noto+Serif+Georgian:wght@500;600&family=Noto+Sans+Georgian:wght@500&display=swap">
+<style>
+/* Layout: one column of labelled sections; each is a wrapping grid of logo tiles. Logos sit on fixed light tiles in both themes so they read true. */
+:root{
+  --bg:#F3F5F4; --surface:#FFFFFF; --ink:#141A1C; --muted:#5E696C; --line:#DCE2E0;
+  --pine:#2E5B4F; --pine-soft:#E2ECE8; --warn:#A8463A; --warn-soft:#F6E5E2;
+  --tile:#FFFFFF; --tile-dark:#1B2124;
+  --f-display:"Space Grotesk",Inter,system-ui,sans-serif;
+  --f-body:Inter,system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111515; --surface:#1A1F20; --ink:#E8EDEC; --muted:#97A3A5; --line:#2A3133;
+  --pine:#7FB9A6; --pine-soft:#1E2E29; --warn:#E08A7D; --warn-soft:#3A2321; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111515; --surface:#1A1F20; --ink:#E8EDEC; --muted:#97A3A5; --line:#2A3133;
+  --pine:#7FB9A6; --pine-soft:#1E2E29; --warn:#E08A7D; --warn-soft:#3A2321; color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:48px 80px;display:grid;gap:64px}
+h1,h2{font-family:var(--f-display);font-weight:600;letter-spacing:-0.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05}
+h2{font-size:22px}
+.lede{color:var(--muted);margin:10px 0 0;max-width:60ch}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500}
+section{display:grid;gap:18px}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px}
+.head p{margin:0;color:var(--muted);max-width:60ch}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.card{display:grid;gap:8px;min-width:0}
+.tile{aspect-ratio:16/10;max-width:100%;background:var(--tile);border:1px solid var(--line);border-radius:10px;position:relative;overflow:hidden}
+.fav{z-index:1}
+.tile.dark{background:var(--tile-dark);border-color:transparent}
+.tile img{position:absolute;inset:22px;width:calc(100% - 44px);height:calc(100% - 44px);max-width:none;object-fit:contain}
+.name{font-weight:600;font-size:14px;display:flex;gap:6px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.chip.good{background:var(--pine-soft);border-color:transparent;color:var(--pine)}
+.chip.bad{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+.fav{position:absolute;top:8px;right:8px;font-size:11px;font-weight:600;letter-spacing:.04em;background:var(--pine);color:#fff;padding:2px 7px;border-radius:99px}
+
+/* patterns */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:6px}
+.rule b{font-family:var(--f-display);font-size:17px;font-weight:600}
+.rule span{color:var(--muted);font-size:14px}
+.rule.no{border-color:transparent;background:var(--warn-soft)}
+.rule.no b{color:var(--warn)}
+
+/* concepts */
+.concepts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.concept{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid}
+.stage{background:var(--tile);display:grid;place-items:center;padding:36px 20px;min-height:190px;color:#141A1C}
+.concept .meta{padding:16px 18px;display:grid;gap:10px;border-top:1px solid var(--line)}
+.letter{font-family:var(--f-display);font-weight:600;font-size:13px;color:var(--pine);letter-spacing:.08em}
+.concept h3{margin:0;font-family:var(--f-display);font-size:18px;font-weight:600}
+.concept p{margin:0;color:var(--muted);font-size:14px}
+.sizes{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.sizes .sq{display:grid;place-items:center;border-radius:6px}
+.sizes small{color:var(--muted);font-size:11px}
+
+.wm-a{font-family:Fraunces,Georgia,serif;font-weight:400;font-size:42px;letter-spacing:-0.01em;line-height:1}
+.wm-a i{font-style:italic;color:#2E5B4F}
+.lockup{display:flex;align-items:center;gap:14px}
+.wm{font-family:var(--f-body);font-weight:600;font-size:26px;letter-spacing:-0.02em;line-height:1}
+.ka{font-family:"Noto Sans Georgian",sans-serif;font-weight:500;font-size:12px;letter-spacing:.06em;color:#5E696C;display:block;margin-bottom:5px}
+.next{background:var(--pine);color:#fff;border-radius:14px;padding:24px;display:grid;gap:6px}
+.next b{font-family:var(--f-display);font-size:20px}
+.next span{opacity:.85}
+.src{color:var(--muted);font-size:12px}
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Gudauri Stay · logo research · Nov 2026</div>
+  <h1>What good stay brands look like</h1>
+  <p class="lede">30 real logos. Scan the pictures, read the chips. Green chip = copy this idea. Red chip = avoid.</p>
+</header>
+
+<!-- 1 -->
+<section>
+  <div class="head"><h2>Rental &amp; stay platforms</h2><p>Closest to what Gudauri Stay does.</p></div>
+  <div class="grid">
+    <div class="card"><div class="tile"><span class="fav">TOP</span><img src="img/airbnb.png" alt="Airbnb logo"></div><div class="name">Airbnb</div><div class="chips"><span class="chip good">simple symbol</span><span class="chip">lowercase</span></div></div>
+    <div class="card"><div class="tile"><img src="img/sonder.svg" alt="Sonder logo"></div><div class="name">Sonder</div><div class="chips"><span class="chip good">type only</span><span class="chip">1 colour</span></div></div>
+    <div class="card"><div class="tile"><img src="img/lecollectionist.svg" alt="Le Collectionist logo"></div><div class="name">Le Collectionist</div><div class="chips"><span class="chip good">quiet luxury</span><span class="chip">monogram</span></div></div>
+    <div class="card"><div class="tile"><img src="img/blueground.jpg" alt="Blueground logo"></div><div class="name">Blueground</div><div class="chips"><span class="chip good">app-icon mark</span></div></div>
+    <div class="card"><div class="tile"><img src="img/vrbo.png" alt="Vrbo logo"></div><div class="name">Vrbo</div><div class="chips"><span class="chip">loud</span><span class="chip">custom type</span></div></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section>
+  <div class="head"><h2>Boutique &amp; luxury hotels</h2><p>Where the calm, premium feel comes from.</p></div>
+  <div class="grid">
+    <div class="card"><div class="tile"><span class="fav">TOP</span><img src="img/aman.png" alt="Aman logo"></div><div class="name">Aman</div><div class="chips"><span class="chip good">spacing = luxury</span><span class="chip">no symbol</span></div></div>
+    <div class="card"><div class="tile"><img src="img/sixsenses.png" alt="Six Senses logo"></div><div class="name">Six Senses</div><div class="chips"><span class="chip good">tiny abstract mark</span></div></div>
+    <div class="card"><div class="tile"><img src="img/edition.png" alt="Edition logo"></div><div class="name">Edition</div><div class="chips"><span class="chip good">serif wordmark</span></div></div>
+    <div class="card"><div class="tile"><img src="img/hoxton.png" alt="The Hoxton logo"></div><div class="name">The Hoxton</div><div class="chips"><span class="chip good">friendly lowercase</span></div></div>
+    <div class="card"><div class="tile"><img src="img/ace.png" alt="Ace Hotel logo"></div><div class="name">Ace Hotel</div><div class="chips"><span class="chip">bold box</span><span class="chip">cool kid</span></div></div>
+    <div class="card"><div class="tile"><img src="img/citizenm.png" alt="citizenM logo"></div><div class="name">citizenM</div><div class="chips"><span class="chip">playful</span><span class="chip">bright</span></div></div>
+    <div class="card"><div class="tile"><img src="img/mamashelter.png" alt="Mama Shelter logo"></div><div class="name">Mama Shelter</div><div class="chips"><span class="chip">stacked caps</span></div></div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section>
+  <div class="head"><h2>Mountain resorts</h2><p>Mountain brands that skip the obvious mountain.</p></div>
+  <div class="grid">
+    <div class="card"><div class="tile"><span class="fav">TOP</span><img src="img/aspen.jpg" alt="Aspen Snowmass logo"></div><div class="name">Aspen Snowmass</div><div class="chips"><span class="chip good">leaf, not peak</span><span class="chip good">local detail</span></div></div>
+    <div class="card"><div class="tile"><img src="img/laax.svg" alt="Flims Laax logo"></div><div class="name">Flims Laax</div><div class="chips"><span class="chip good">type only</span></div></div>
+    <div class="card"><div class="tile"><img src="img/vail.png" alt="Vail Resorts logo"></div><div class="name">Vail</div><div class="chips"><span class="chip">type only</span><span class="chip">1 colour</span></div></div>
+    <div class="card"><div class="tile"><img src="img/zermatt.png" alt="Zermatt Matterhorn logo"></div><div class="name">Zermatt</div><div class="chips"><span class="chip bad">too detailed</span><span class="chip bad">dies small</span></div></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section>
+  <div class="head"><h2>Gudauri competitors</h2><p>What guests already see locally.</p></div>
+  <div class="grid">
+    <div class="card"><div class="tile"><span class="fav">BEST</span><img src="img/l-rooms.svg" alt="Rooms Hotels logo"></div><div class="name">Rooms Hotels <span class="src">Kazbegi</span></div><div class="chips"><span class="chip good">editorial</span><span class="chip good">no mountain</span></div></div>
+    <div class="card"><div class="tile"><img src="img/l-gudaurilodge.svg" alt="Gudauri Lodge logo"></div><div class="name">Gudauri Lodge</div><div class="chips"><span class="chip good">clean type</span></div></div>
+    <div class="card"><div class="tile dark"><img src="img/l-marcopolo.webp" alt="Marco Polo Gudauri logo"></div><div class="name">Marco Polo</div><div class="chips"><span class="chip">snowflake</span><span class="chip">thin caps</span></div></div>
+    <div class="card"><div class="tile"><img src="img/l-alpina.webp" alt="Alpina Gudauri logo"></div><div class="name">Alpina</div><div class="chips"><span class="chip bad">A = peak</span></div></div>
+    <div class="card"><div class="tile"><img src="img/l-monte.png" alt="Monte Gudauri logo"></div><div class="name">Monte</div><div class="chips"><span class="chip bad">chalet roof</span><span class="chip bad">script</span></div></div>
+    <div class="card"><div class="tile"><img src="img/l-gudauriloft.png" alt="Gudauri Loft logo"></div><div class="name">Gudauri Loft</div><div class="chips"><span class="chip bad">clip-art peaks</span></div></div>
+    <div class="card"><div class="tile dark"><img src="img/l-newgudauri.png" alt="New Gudauri logo"></div><div class="name">New Gudauri</div><div class="chips"><span class="chip bad">generic peaks</span></div></div>
+    <div class="card"><div class="tile"><img src="img/l-gudauritravel.jpg" alt="Gudauri.travel logo"></div><div class="name">Gudauri.travel</div><div class="chips"><span class="chip bad">dated</span></div></div>
+    <div class="card"><div class="tile"><img src="img/l-wehost.png" alt="wehost logo"></div><div class="name">wehost</div><div class="chips"><span class="chip">app icon</span><span class="chip">teal taken</span></div></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section>
+  <div class="head"><h2>Georgian script in logos</h2><p>No Gudauri stay brand does this yet. Open gap.</p></div>
+  <div class="grid">
+    <div class="card"><div class="tile dark"><span class="fav">TOP</span><img src="img/g-magti.png" alt="Magti logo"></div><div class="name">Magti</div><div class="chips"><span class="chip good">ქართ + Latin pair</span></div></div>
+    <div class="card"><div class="tile"><img src="img/g-liberty.png" alt="Liberty Bank logo"></div><div class="name">Liberty Bank</div><div class="chips"><span class="chip good">Georgian only</span></div></div>
+    <div class="card"><div class="tile"><img src="img/g-airways.png" alt="Georgian Airways logo"></div><div class="name">Georgian Airways</div><div class="chips"><span class="chip">borjgali sun</span></div></div>
+    <div class="card"><div class="tile"><img src="img/g-georgiatravel.svg" alt="Georgia.travel logo"></div><div class="name">Georgia.travel</div><div class="chips"><span class="chip">national brand</span></div></div>
+    <div class="card"><div class="tile"><img src="img/g-bog.png" alt="Bank of Georgia icon"></div><div class="name">Bank of Georgia</div><div class="chips"><span class="chip good">ownable symbol</span></div></div>
+  </div>
+</section>
+
+<!-- patterns -->
+<section>
+  <div class="head"><h2>What the good ones share</h2></div>
+  <div class="rules">
+    <div class="rule"><b>Type does the work</b><span>Aman, Edition, Laax, Rooms. Name only, set well.</span></div>
+    <div class="rule"><b>One colour</b><span>Works on photos, snow, dark mode, a key tag.</span></div>
+    <div class="rule"><b>Symbol, not picture</b><span>Airbnb loop, Aspen leaf, Six Senses dots.</span></div>
+    <div class="rule"><b>Readable at 16 px</b><span>Browser tab, Booking.com avatar, Instagram.</span></div>
+    <div class="rule no"><b>Avoid</b><span>Peak outlines, snowflakes, chalet roofs, ski runs, blue + red. Every Gudauri hotel has them.</span></div>
+  </div>
+</section>
+
+<!-- concepts -->
+<section>
+  <div class="head"><h2>3 directions for Gudauri Stay</h2><p>Rough sketches, not final. Pick one or mix.</p></div>
+  <div class="concepts">
+
+    <div class="concept">
+      <div class="stage"><div class="wm-a">gudauri <i>stay</i></div></div>
+      <div class="meta">
+        <span class="letter">A · TYPE ONLY</span>
+        <h3>Quiet wordmark</h3>
+        <p>Like Aman / Rooms. Safest, most premium.</p>
+        <div class="sizes">
+          <div class="sq" style="width:32px;height:32px;background:#2E5B4F;color:#fff;font:500 22px/1 Fraunces,serif">g</div>
+          <div class="sq" style="width:16px;height:16px;background:#2E5B4F;color:#fff;font:500 12px/1 Fraunces,serif;border-radius:3px">g</div>
+          <small>32 / 16 px</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept">
+      <div class="stage">
+        <div class="lockup">
+          <svg width="58" height="58" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#2E5B4F"/><text x="32" y="44" text-anchor="middle" font-family="Noto Serif Georgian, serif" font-weight="600" font-size="38" fill="#fff">გ</text></svg>
+          <div><span class="ka">გუდაური სთეი</span><span class="wm">Gudauri Stay</span></div>
+        </div>
+      </div>
+      <div class="meta">
+        <span class="letter">B · GEORGIAN LETTER</span>
+        <h3>გ as the symbol</h3>
+        <p>Like Magti. Unique in Gudauri, fits a KA / EN / RU site.</p>
+        <div class="sizes">
+          <svg width="32" height="32" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#2E5B4F"/><text x="32" y="44" text-anchor="middle" font-family="Noto Serif Georgian, serif" font-weight="600" font-size="38" fill="#fff">გ</text></svg>
+          <svg width="16" height="16" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#2E5B4F"/><text x="32" y="44" text-anchor="middle" font-family="Noto Serif Georgian, serif" font-weight="600" font-size="38" fill="#fff">გ</text></svg>
+          <small>32 / 16 px</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept">
+      <div class="stage">
+        <div class="lockup">
+          <svg width="58" height="58" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#2E5B4F"/><path d="M21 52V33Q21 23 32 12Q43 23 43 33V52Z" fill="#F3F5F4"/></svg>
+          <span class="wm">Gudauri Stay</span>
+        </div>
+      </div>
+      <div class="meta">
+        <span class="letter">C · ABSTRACT MARK</span>
+        <h3>Arch: door + peak + church window</h3>
+        <p>Like Airbnb / Aspen. One shape, three meanings.</p>
+        <div class="sizes">
+          <svg width="32" height="32" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#2E5B4F"/><path d="M21 52V33Q21 23 32 12Q43 23 43 33V52Z" fill="#F3F5F4"/></svg>
+          <svg width="16" height="16" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#2E5B4F"/><path d="M21 52V33Q21 23 32 12Q43 23 43 33V52Z" fill="#F3F5F4"/></svg>
+          <small>32 / 16 px</small>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="next"><b>Your move: pick A, B or C</b><span>Then I'll do 6–8 real variations of that one, plus colours.</span></div>
+
+<p class="src">Logos belong to their owners. Shown here only as research references. Sources: brand websites, Wikimedia Commons.</p>
+</div>

@@ -1,0 +1,128 @@
+<title>Gudauri Stay Marks II</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: dark-first product-site look (single theme on purpose). Pick → more like it → typographic. Cards 2-up. */
+:root{
+  --bg:#000000; --card:#0A0A0B; --line:#1E1F22; --fg:#EDEDED; --muted:#8A8F98; --dim:#5B6069;
+  --paper:#FFFFFF; --ink:#0A0A0B;
+  --f:"Geist",Inter,system-ui,-apple-system,sans-serif; --mono:"Geist Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+body{background:var(--bg);color:var(--fg);font-family:var(--f);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:56px 96px;display:grid;gap:48px}
+header{display:grid;gap:10px}
+.kicker{font-family:var(--mono);font-size:12px;color:var(--muted)}
+h1{margin:0;font-weight:600;font-size:clamp(34px,6vw,58px);letter-spacing:-0.045em;line-height:1;text-wrap:balance;
+   background:linear-gradient(180deg,#fff 30%,#8A8F98);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{margin:0;font-weight:600;font-size:20px;letter-spacing:-0.03em}
+.sub{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:8px;font-weight:400;letter-spacing:0}
+section{display:grid;gap:16px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden;display:grid;min-width:0}
+.card.pick{border-color:#3a3c42}
+.stage{position:relative;aspect-ratio:16/10;max-width:100%;display:grid;place-items:center;color:#fff;overflow:hidden;
+  background:radial-gradient(60% 70% at 50% 0%,rgba(255,255,255,.09),transparent 70%),var(--card)}
+.stage>svg{width:30%;max-width:132px;height:auto;filter:drop-shadow(0 10px 40px rgba(255,255,255,.12))}
+.tag{position:absolute;left:16px;top:14px;font-family:var(--mono);font-size:12px;color:var(--dim)}
+.tag b{color:#fff;font-weight:500;background:#1E1F22;border-radius:99px;padding:2px 8px;margin-left:6px}
+.name{position:absolute;left:16px;bottom:14px;font-size:14px;font-weight:500;color:var(--fg)}
+.name span{color:var(--muted);font-weight:400}
+
+.row{display:flex;gap:10px;align-items:center;padding:12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.lock{display:flex;align-items:center;gap:9px;border-radius:10px;padding:0 16px;height:52px;flex:1 1 180px;min-width:0;background:var(--paper);color:var(--ink);overflow:hidden}
+.lock svg{width:24px;height:24px;flex:none}
+.wm{font-weight:600;font-size:19px;letter-spacing:-0.04em;white-space:nowrap}
+.app{width:52px;height:52px;border-radius:13px;background:linear-gradient(180deg,#1A1B1E,#000);border:1px solid #2A2B2F;display:grid;place-items:center;color:#fff;flex:none;overflow:hidden}
+.app svg{width:28px;height:28px}
+.fav{width:16px;height:16px;border-radius:4px;background:#fff;color:#000;display:grid;place-items:center;flex:none;overflow:hidden}
+.fav svg{width:11px;height:11px}
+.foot{color:var(--dim);font-size:13px}
+
+/* typographic treatments; sizes in em so one class works big and small */
+.t{white-space:nowrap;line-height:1}
+.t1{font-weight:600;letter-spacing:-0.055em}
+.t2{font-weight:500;letter-spacing:.16em;text-transform:uppercase;padding-left:.16em}
+.lam{display:inline-block;width:.74em;height:.72em;background:currentColor;clip-path:polygon(50% 0,100% 100%,80% 100%,50% 40%,20% 100%,0 100%);vertical-align:baseline}
+.t3{font-family:var(--mono);font-weight:500;letter-spacing:-0.02em}
+.t3 i{font-style:normal;opacity:.4}
+.t4{font-weight:700;letter-spacing:-0.06em;line-height:.9;display:inline-block;text-align:left}
+.t5{font-weight:600;letter-spacing:-0.045em}
+.t5 i{font-style:normal;opacity:.45}
+.gs{font-weight:700;letter-spacing:0;display:inline-flex;line-height:1}
+.gs span+span{margin-left:-.28em;opacity:.45}
+.t6{font-weight:400;letter-spacing:-0.035em}
+.t6 b{font-weight:700}
+@media (prefers-reduced-motion:no-preference){.card{transition:border-color .2s}.card:hover{border-color:#34363b}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <!-- 03 Range (the pick) -->
+  <symbol id="m3" viewBox="0 0 100 100"><path fill="currentColor" fill-opacity=".4" d="M68 34 L98 84 H38 Z"/><path fill="currentColor" d="M36 16 L74 84 H-2 Z"/></symbol>
+  <!-- A Three peaks, fading back -->
+  <symbol id="a" viewBox="0 0 100 100"><path fill="currentColor" fill-opacity=".22" d="M76 40 L100 84 H52 Z"/><path fill="currentColor" fill-opacity=".5" d="M58 26 L90 84 H26 Z"/><path fill="currentColor" d="M32 16 L70 84 H-6 Z"/></symbol>
+  <!-- B Glass: two equal peaks, overlap brighter -->
+  <symbol id="b" viewBox="0 0 100 100"><path fill="currentColor" fill-opacity=".6" d="M37 18 L74 84 H0 Z"/><path fill="currentColor" fill-opacity=".6" d="M63 18 L100 84 H26 Z"/></symbol>
+  <!-- C Cut: one colour, back peak separated by a gap -->
+  <symbol id="c" viewBox="0 0 100 100"><mask id="kc" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120"><rect x="-10" y="-10" width="120" height="120" fill="#fff"/><path d="M36 16 L74 84 H-2 Z" fill="#000" stroke="#000" stroke-width="10" stroke-linejoin="round"/></mask><path fill="currentColor" mask="url(#kc)" d="M68 32 L99 84 H37 Z"/><path fill="currentColor" d="M36 16 L74 84 H-2 Z"/></symbol>
+  <!-- D Range in a tile -->
+  <symbol id="d" viewBox="0 0 100 100"><mask id="kd" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect x="6" y="6" width="88" height="88" rx="26" fill="#fff"/></mask><g mask="url(#kd)"><rect width="100" height="100" fill="currentColor" fill-opacity=".14"/><path fill="currentColor" fill-opacity=".45" d="M70 40 L110 100 H30 Z"/><path fill="currentColor" d="M38 30 L86 100 H-10 Z"/></g></symbol>
+  <!-- E Range, wide and low (Caucasus ridge) -->
+  <symbol id="e" viewBox="0 0 100 100"><path fill="currentColor" fill-opacity=".4" d="M70 38 L100 74 H40 Z"/><path fill="currentColor" d="M34 26 L72 74 H-4 Z"/><rect x="-4" y="80" width="104" height="6" rx="3" fill="currentColor" fill-opacity=".4"/></symbol>
+</defs>
+</svg>
+
+<div class="wrap">
+<header>
+  <div class="kicker">gudauri stay / marks / v4</div>
+  <h1>03 stays. Here's what grows from it.</h1>
+</header>
+
+<section><h2>More like 03<span class="sub">A–E</span></h2><div class="grid" id="marks"></div></section>
+<section><h2>Typographic<span class="sub">T1–T6 · bottom row pairs each with 03</span></h2><div class="grid" id="types"></div></section>
+
+<p class="foot">Sketches in Geist. The final one gets hand-tuned spacing and SVG/PNG exports.</p>
+</div>
+
+<script>
+const u=id=>`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${id}"/></svg>`;
+const card=(tag,stage,name,desc,lock,app,fav,pick)=>`
+<article class="card${pick?" pick":""}">
+  <div class="stage"><span class="tag">${tag}${pick?"<b>your pick</b>":""}</span>${stage}<div class="name">${name} <span>· ${desc}</span></div></div>
+  <div class="row"><div class="lock">${lock}</div><div class="app">${app}</div><div class="fav">${fav}</div></div>
+</article>`;
+const markLock=id=>`${u(id)}<span class="wm">Gudauri Stay</span>`;
+
+const marks=[
+  ["03","m3","Range","the one you liked",true],
+  ["A","a","Three peaks","fading into the distance"],
+  ["B","b","Glass","two peaks, overlap glows"],
+  ["C","c","Cut","one colour, split by a gap"],
+  ["D","d","Tile","the range inside an app tile"],
+  ["E","e","Ridge","lower, wider, with ground line"],
+];
+document.getElementById("marks").innerHTML=marks.map(([t,id,n,d,p])=>card(t,u(id),n,d,markLock(id),u(id),u(id),p)).join("");
+
+const L='<span class="lam"></span>';
+const types=[
+  ["T1","Lowercase","tight, Vercel-like",'<span class="t t1">gudauri stay</span>',"g"],
+  ["T2","Λ caps","A becomes a peak",`<span class="t t2">Gud${L}uri St${L}y</span>`,L],
+  ["T3","Mono","dev-tool feel",'<span class="t t3">gudauri<i>.</i>stay</span>',"g."],
+  ["T4","Stacked","square, badge-ready",'<span class="t t4">Gudauri<br>Stay</span>','<span class="t t4">Gu<br>St</span>'],
+  ["T5","Two-tone","Stay steps back",'<span class="t t5">Gudauri <i>Stay</i></span>',"G"],
+  ["T6","Weight shift","light + bold",'<span class="t t6">gudauri<b>stay</b></span>',"g<b>s</b>"],
+];
+const sizes={T1:44,T2:30,T3:38,T4:46,T5:44,T6:44};
+const appSize={T1:30,T2:24,T3:22,T4:15,T5:28,T6:22};
+document.getElementById("types").innerHTML=types.map(([t,n,d,html,mono])=>{
+  const stage=`<div style="font-size:${sizes[t]}px">${html}</div>`;
+  const lock=`${u("m3")}<span style="font-size:${t==="T4"?15:t==="T2"?14:19}px">${html}</span>`;
+  const cls={T1:"t1",T2:"t2",T3:"t3",T4:"t4",T5:"t5",T6:"t6"}[t];
+  const app=`<span class="t ${cls}" style="font-size:${appSize[t]}px;letter-spacing:${t==="T2"?0:""};padding-left:0">${mono}</span>`;
+  const fav=`<span class="t ${cls}" style="font-size:${Math.round(appSize[t]*.42)}px;letter-spacing:${t==="T2"?0:""};padding-left:0">${mono}</span>`;
+  return card(t,stage,n,d,lock,app,fav);
+}).join("");
+</script>

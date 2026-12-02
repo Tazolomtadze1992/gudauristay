@@ -1,26 +1,546 @@
 @import "tailwindcss";
 
+/*
+ * Gudauri palette: TBC-style sky blue on clean whites and soft neutral greys. Built in OKLCH at one
+ * hue (242) so every step reads as the same blue; 500 is TBC's blue exactly (#4ba5e4).
+ *
+ * Primitives (below, in :root) name a value and are never used in components.
+ * Semantic tokens (@theme) name a job; components only use those (bg-accent, text-muted, …).
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Sky: the brand blue. Only the steps a role below uses. */
+  --sky-50: oklch(0.977 0.01 242);
+  --sky-100: oklch(0.948 0.024 242);
+  --sky-500: oklch(0.694 0.126 242);
+  --sky-600: oklch(0.625 0.122 242);
+  --sky-700: oklch(0.52 0.108 242);
+
+  /* Grey: near-neutral, a breath of blue so it sits with the sky. Darker as the number rises;
+     900 carries a little more blue, for the dark navy surfaces. */
+  --grey-0: oklch(1 0 0);
+  --grey-50: oklch(0.974 0.003 258);
+  --grey-100: oklch(0.948 0.004 258);
+  --grey-150: oklch(0.936 0.005 258);
+  --grey-200: oklch(0.925 0.005 258);
+  --grey-400: oklch(0.66 0.012 258);
+  --grey-600: oklch(0.52 0.012 258);
+  --grey-900: oklch(0.255 0.018 258);
+  --grey-950: oklch(0.225 0.01 258);
+
+  /* Status: only what the site shows. */
+  --amber-100: oklch(0.962 0.059 96);
+  --amber-800: oklch(0.475 0.135 45);
+  --red-700: oklch(0.509 0.208 28.5);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@theme {
+  --color-paper: var(--grey-0); /* page background */
+  --color-surface: var(--grey-0); /* cards, inputs, header */
+  --color-subtle: var(--grey-50); /* chips, hover fills, soft panels, image placeholders */
+  --color-line: var(--grey-200); /* borders and separators */
+  /* A sunken track behind a raised selection (the search bar while picking) and its hover.
+     Muted text stays readable on both: 4.7:1 and 4.6:1. */
+  --color-recess: var(--grey-100);
+  --color-recess-hover: var(--grey-150);
+  /* Form field outlines (3.1:1 on white, enough to see where a field is) and hover borders. */
+  --color-line-strong: var(--grey-400);
+  --color-muted: var(--grey-600); /* secondary text: 4.7:1 or more on every light background */
+  --color-ink: var(--grey-950); /* body text and headings */
+  /* Brand fills: buttons, selected dates, badges, bars. Kept at exact TBC blue by choice:
+     white labels on it measure 2.7:1 (below 4.5:1); sky-700 is the readable fallback. */
+  --color-accent: var(--sky-500);
+  --color-accent-strong: var(--sky-600); /* hover on accent fills */
+  --color-accent-ink: var(--sky-700); /* blue text and icons on light backgrounds: 5.4:1 on white, 4.7:1 on accent-soft */
+  --color-accent-soft: var(--sky-100); /* selected chips, date range band, icon circles */
+  --color-inverse: var(--grey-900); /* dark surfaces: footer, photo viewer, hero overlay */
+  --color-danger-ink: var(--red-700); /* error messages: 6.4:1 on white */
+  --color-warning-soft: var(--amber-100); /* warning badge fill */
+  --color-warning-ink: var(--amber-800); /* text on warning-soft: 6.4:1 */
+  /* Keyboard focus ring. Set here so it never falls back to the browser's ring, which takes the
+     visitor's system accent colour (gold, pink…). 5.4:1 on white, 4.7:1 on accent-soft. */
+  --color-focus: var(--sky-700);
+  /* The same ring on dark navy surfaces (footer, photo viewer): 5.9:1 on inverse. */
+  --color-focus-on-inverse: var(--sky-500);
+
+  /*
+   * Motion. Tailwind's built-in curves are too weak, so ease-out and ease-in-out are replaced
+   * with stronger ones (every `ease-out` class picks them up). Plain hovers use CSS `ease`.
+   */
+  --ease-out: cubic-bezier(0.19, 1, 0.22, 1); /* things entering or settling: reveals, hover zooms */
+  --ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1); /* something already on screen moving */
+  --ease-press: cubic-bezier(0.25, 0.46, 0.45, 0.94); /* button press */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* phone bottom sheets (iOS curve, pair with 500ms) */
+  --default-transition-timing-function: ease;
+
+  --font-sans: var(--font-manrope), var(--font-georgian), ui-sans-serif, system-ui, sans-serif;
+
+  /*
+   * Elevation. Each shadow starts with a 1px ring that does the job of a border, so a raised
+   * surface needs no `border-line`: the ring is see-through, so it reads right on white and on
+   * grey alike. Pair it with `border border-transparent` so Windows high-contrast mode (which
+   * drops shadows) still draws an edge.
+   *   raise: small things lifted off a surface (selected segment, carousel dots)
+   *   float: things that sit above the page (header, booking card, buttons on photos)
+   *   pop:   overlays (menus, popovers, dialogs)
+   */
+  --shadow-raise:
+    0 0 0 1px oklch(0.225 0.01 258 / 0.08), 0 1px 2px -1px oklch(0.225 0.01 258 / 0.1),
+    0 2px 4px 0 oklch(0.225 0.01 258 / 0.05);
+  --shadow-float:
+    0 0 0 1px oklch(0.225 0.01 258 / 0.08), 0 10px 30px -12px oklch(0.225 0.01 258 / 0.18),
+    0 2px 6px -2px oklch(0.225 0.01 258 / 0.06);
+  --shadow-pop:
+    0 0 0 1px oklch(0.225 0.01 258 / 0.08), 0 24px 60px -20px oklch(0.225 0.01 258 / 0.28),
+    0 4px 12px -4px oklch(0.225 0.01 258 / 0.08);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/*
+ * Durations, for the overlays to come: popovers are quick, modals a little slower, and phone
+ * sheets use the long iOS timing (its steep curve keeps it feeling fast). Exits are shorter.
+ */
+:root {
+  --duration-press: 160ms;
+  --duration-popover: 180ms;
+  --duration-modal: 220ms;
+  --duration-sheet: 500ms;
+  --duration-exit: 130ms;
+}
+
+/*
+ * Press feedback for buttons: shrinks to 97% while held, felt more than seen. Also carries the
+ * hover colour transition, so use it instead of `transition-colors`. Uses the `scale` property,
+ * so it combines with translate classes (e.g. -translate-y-1/2).
+ */
+@utility press {
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    opacity 150ms ease,
+    scale var(--duration-press) var(--ease-press);
+  /* The press shrink is the tap feedback, so the phone's grey tap flash would only double it. */
+  -webkit-tap-highlight-color: transparent;
+  &:active:not(:disabled) {
+    scale: 0.97;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:active:not(:disabled) {
+      scale: none;
+    }
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* In the base layer, so a component's own focus style (outline-none plus a border or fill) wins. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* Dark surfaces switch the ring to a lighter blue that stays visible on navy. */
+@utility on-inverse {
+  --color-focus: var(--color-focus-on-inverse);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Section anchors land below the floating header. */
+[id] {
+  scroll-margin-top: 6rem;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Date picker, themed to the site (body prefix beats the library stylesheet). */
+body .rdp-root {
+  --rdp-accent-color: var(--color-accent);
+  --rdp-accent-background-color: var(--color-accent-soft);
+  --rdp-day-height: 42px;
+  --rdp-day-width: 42px;
+  --rdp-day_button-height: 40px;
+  --rdp-day_button-width: 40px;
+  --rdp-day_button-border-radius: 999px;
+  --rdp-selected-border: 0;
+  --rdp-today-color: var(--color-accent);
+  --rdp-range_start-color: #fff;
+  --rdp-range_end-color: #fff;
+  --rdp-range_start-date-background-color: var(--color-accent);
+  --rdp-range_end-date-background-color: var(--color-accent);
+  --rdp-months-gap: 2.5rem;
+  font-size: 0.875rem;
+}
+.rdp-root .rdp-caption_label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.rdp-root .rdp-weekday {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--color-muted);
+  text-transform: capitalize;
+}
+.rdp-root .rdp-day_button:hover:not([disabled]) {
+  outline: 1px solid var(--color-ink);
+}
+/* Our own range styling (see RangeCalendar): solid check-in/check-out, soft band between. */
+.rdp-root .rdp-day.day-band {
+  background: var(--color-accent-soft);
+}
+.rdp-root .rdp-day.day-start-band {
+  background: linear-gradient(90deg, transparent 50%, var(--color-accent-soft) 50%);
+}
+.rdp-root .rdp-day.day-end-band {
+  background: linear-gradient(90deg, var(--color-accent-soft) 50%, transparent 50%);
+}
+.rdp-root .rdp-day.day-start .rdp-day_button,
+.rdp-root .rdp-day.day-end .rdp-day_button {
+  background: var(--color-accent);
+  color: #fff;
+  font-weight: 600;
+}
+.rdp-root .rdp-chevron {
+  fill: var(--color-ink);
+  width: 18px;
+  height: 18px;
+}
+
+/* Two overlaid range inputs make one dual-thumb price slider (see PriceRange). */
+.dual-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+}
+.dual-range::-webkit-slider-runnable-track { background: transparent; }
+.dual-range::-moz-range-track { background: transparent; }
+.dual-range::-webkit-slider-thumb {
+  appearance: none;
+  pointer-events: auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-float);
+  cursor: grab;
+}
+.dual-range::-moz-range-thumb {
+  pointer-events: auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-float);
+  cursor: grab;
+}
+.dual-range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.dual-range::-webkit-slider-thumb { transition: scale var(--duration-press) var(--ease-press); }
+.dual-range:active::-webkit-slider-thumb { cursor: grabbing; scale: 1.06; }
+.dual-range::-moz-range-thumb { transition: scale var(--duration-press) var(--ease-press); }
+.dual-range:active::-moz-range-thumb { cursor: grabbing; scale: 1.06; }
+@media (prefers-reduced-motion: reduce) {
+  /* Separate rules: a browser drops a whole rule if it doesn't know one of its pseudo-elements. */
+  .dual-range:active::-webkit-slider-thumb { scale: none; }
+  .dual-range:active::-moz-range-thumb { scale: none; }
+}
+
+/* Home badge in the middle of the Google map's circle (see GoogleMap). */
+.map-home {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: #fff;
+  box-shadow: 0 6px 18px oklch(0.225 0.01 258 / 0.35), 0 0 0 4px oklch(1 0 0 / 0.9);
+}
+
+/*
+ * Overlays. Radix keeps a closing dialog/menu mounted until its animation ends, so open and close
+ * are keyframes on [data-state]. Panels scale from 96% (never from 0); menus grow out of the
+ * button that opened them. Closing is quicker than opening.
+ */
+.dialog-overlay[data-state="open"] {
+  animation: fade-in var(--duration-modal) var(--ease-out);
+}
+.dialog-overlay[data-state="closed"] {
+  animation: fade-out var(--duration-exit) var(--ease-out) forwards;
+}
+.dialog-panel[data-state="open"] {
+  animation: dialog-in var(--duration-modal) var(--ease-out);
+}
+.dialog-panel[data-state="closed"] {
+  animation: dialog-out var(--duration-exit) var(--ease-out) forwards;
+}
+.dialog-fade[data-state="open"] {
+  animation: fade-in var(--duration-modal) var(--ease-out);
+}
+.dialog-fade[data-state="closed"] {
+  animation: fade-out var(--duration-exit) var(--ease-out) forwards;
+}
+.popover {
+  transform-origin: var(--radix-popper-transform-origin);
+}
+.popover[data-state="open"] {
+  animation: pop-in var(--duration-popover) var(--ease-out);
+}
+.popover[data-state="closed"] {
+  animation: pop-out var(--duration-exit) var(--ease-out) forwards;
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+@keyframes fade-out {
+  to { opacity: 0; }
+}
+@keyframes dialog-in {
+  from { opacity: 0; scale: 0.96; }
+}
+@keyframes dialog-out {
+  to { opacity: 0; scale: 0.98; }
+}
+@keyframes pop-in {
+  from { opacity: 0; scale: 0.97; }
+}
+@keyframes pop-out {
+  to { opacity: 0; scale: 0.98; }
+}
+
+/*
+ * Search bar picker, after Airbnb's. The white pill slides between the bar's boxes; the card under
+ * the bar glides and resizes to each panel while the content crossfades (old out fast, new in).
+ * Both moves use the iOS curve: a quick start that settles gently. Opening, the card grows in from
+ * the top centre; closing, the layer fades (Radix waits for that before unmounting).
+ */
+.search-pill {
+  transition:
+    translate 250ms var(--ease-drawer),
+    width 250ms var(--ease-drawer),
+    height 250ms var(--ease-drawer),
+    opacity 150ms ease;
+}
+.search-card {
+  transform-origin: top center;
+  transition:
+    translate 300ms var(--ease-drawer),
+    width 300ms var(--ease-drawer),
+    height 300ms var(--ease-drawer);
+}
+.search-layer[data-state="open"] .search-card {
+  animation: search-card-in 200ms var(--ease-out);
+}
+.search-layer[data-state="closed"] {
+  animation: fade-out var(--duration-exit) var(--ease-out) forwards;
+}
+.search-layer[data-state="closed"] .search-card {
+  animation: search-card-out var(--duration-exit) var(--ease-out) forwards;
+}
+.search-panel-in {
+  animation: fade-in 200ms var(--ease-out);
+}
+.search-panel-out {
+  animation: fade-out 120ms var(--ease-out) forwards;
+}
+@keyframes search-card-in {
+  from { opacity: 0; scale: 0.9; }
+}
+@keyframes search-card-out {
+  to { scale: 0.98; }
+}
+
+/* Grab handle on phone sheets (Vaul gives it a 44px touch area). */
+.sheet-handle {
+  margin-top: 10px;
+  margin-bottom: 2px;
+  flex-shrink: 0;
+  background: var(--color-line) !important;
+  opacity: 1 !important;
+  width: 40px !important;
+}
+
+/* Reduced motion: overlays fade in place, nothing slides or scales. Dragging a sheet still tracks
+   the finger: the visitor is moving it, not the page. */
+@media (prefers-reduced-motion: reduce) {
+  .dialog-panel[data-state="open"],
+  .popover[data-state="open"] {
+    animation-name: fade-in;
+  }
+  .dialog-panel[data-state="closed"],
+  .popover[data-state="closed"] {
+    animation-name: fade-out;
+  }
+  /* The picker jumps between boxes instead of sliding; the content still crossfades. */
+  .search-pill,
+  .search-card {
+    transition: opacity 150ms ease;
+  }
+  .search-layer[data-state="open"] .search-card {
+    animation-name: fade-in;
+  }
+  .search-layer[data-state="closed"] .search-card {
+    animation: none;
+  }
+  body [data-vaul-drawer][data-vaul-snap-points="false"][data-vaul-drawer-direction="bottom"][data-state="open"] {
+    animation: fade-in var(--duration-modal) ease;
+  }
+  body [data-vaul-drawer][data-vaul-snap-points="false"][data-vaul-drawer-direction="bottom"][data-state="closed"] {
+    animation: fade-out var(--duration-exit) ease forwards;
+  }
+}
+
+/*
+ * Small confirmations ("Copied", "Sent"). Two icons share one grid cell and crossfade: the new one
+ * grows from 50% out of a slight blur, so the swap reads as one icon changing, not two. Transitions
+ * (not keyframes), so tapping again mid-swap reverses smoothly.
+ */
+.icon-swap {
+  display: inline-grid;
+  place-items: center;
+}
+.icon-swap > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 150ms ease,
+    scale 200ms var(--ease-out),
+    filter 150ms ease;
+}
+.icon-swap > [data-shown="false"] {
+  opacity: 0;
+  scale: 0.5;
+  filter: blur(2px);
+}
+/* Text that changes in place enters with a small rise out of a blur. */
+.swap-in {
+  animation: swap-in 220ms var(--ease-out);
+}
+/* A panel that replaces another (e.g. the thank-you after sending a form). */
+.reveal-in {
+  animation: reveal-in 400ms var(--ease-out);
+}
+@keyframes swap-in {
+  from { opacity: 0; translate: 0 3px; filter: blur(2px); }
+}
+@keyframes reveal-in {
+  from { opacity: 0; translate: 0 8px; filter: blur(2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon-swap > [data-shown="false"] {
+    scale: none;
+    filter: none;
+  }
+  .swap-in,
+  .reveal-in {
+    animation-name: fade-in;
+  }
+}
+
+/*
+ * Grows a small control's touch area to 44px without changing its size (only on unpositioned
+ * elements). 4px on each side suits a 36px control; set --hit: -2px on a 40px one.
+ */
+/*
+ * A hairline just inside a photo's edge, so white walls and snow don't melt into the white page.
+ * Pure black at 10% (a tinted grey would fringe the photo). Goes on the photo's rounded
+ * container, which must be `relative`; the line follows its corners.
+ */
+@utility photo-edge {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    outline: 1px solid oklch(0 0 0 / 0.1);
+    outline-offset: -1px;
+    pointer-events: none;
+  }
+}
+
+@utility hit-area {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: var(--hit, -4px);
+  }
+}
+
+/* See Expand (components/ui/expand.tsx). */
+.expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 280ms var(--ease-out),
+    opacity 200ms ease;
+}
+.expand[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .expand {
+    transition: opacity 200ms ease;
+  }
+}
+
+/*
+ * Icons (Lucide): one line thickness on screen, whatever size an icon is drawn at. Lucide's
+ * `strokeWidth` scales with the icon, so a 16px icon came out thinner than a 24px one; here the
+ * stroke is set in screen pixels instead. It follows the weight of the text around it: 1.5px
+ * beside regular text, 2px beside medium, semibold or bold. A standalone icon that needs more
+ * presence sets it on itself: `[--icon-stroke:2px]`.
+ */
+.lucide {
+  stroke-width: var(--icon-stroke, 1.5px);
+}
+.lucide :where(path, circle, ellipse, line, polyline, polygon, rect) {
+  vector-effect: non-scaling-stroke;
+}
+:where(.font-medium, .font-semibold, .font-bold, .font-extrabold, strong, b) {
+  --icon-stroke: 2px;
+}
+:where(.font-normal) {
+  --icon-stroke: 1.5px;
+}
+
+/*
+ * Photo viewer: the dark backdrop and the controls fade, while the photo itself grows out of its
+ * tile (photo-flight.ts). Closing fades them out (200ms, matching FADE_OUT_MS) as the photo
+ * shrinks back. Opacity only, so reduced motion keeps it as is.
+ */
+.photo-viewer .viewer-fade {
+  animation: fade-in 300ms var(--ease-out) both;
+}
+.photo-viewer[data-closing="true"] .viewer-fade {
+  animation: fade-out 200ms var(--ease-out) forwards;
 }
