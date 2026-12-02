@@ -8,6 +8,9 @@ export const handles = {
   facebook: "gudauristays",
 };
 
+/** The live address, used in links the site hands out (e.g. calendar links for Airbnb). */
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.gudauristay.com").replace(/\/$/, "");
+
 export const site = {
   name: "Gudauri Stays",
   phone: "+995 555 00 00 00",

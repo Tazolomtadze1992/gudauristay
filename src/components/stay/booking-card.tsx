@@ -11,6 +11,7 @@ import {
   fmtDate,
   GuestCounters,
   nightsBetween,
+  nightsOf,
   parseDate,
   pickingFor,
   RangeCalendar,
@@ -29,13 +30,22 @@ export type BookingListing = {
   guests: number;
 };
 
+/** From the owner's calendar: nights already taken, and nights with their own price. */
+export type BookingAvailability = {
+  unavailable: string[];
+  prices: Record<string, number>;
+};
+
 type Props = {
   lang: Locale;
   listing: BookingListing;
+  availability?: BookingAvailability;
   dict: Pick<Dictionary, "stay" | "search" | "stays">;
 };
 
-export function BookingCard({ lang, listing, dict }: Props) {
+const NO_AVAILABILITY: BookingAvailability = { unavailable: [], prices: {} };
+
+export function BookingCard({ lang, listing, dict, availability = NO_AVAILABILITY }: Props) {
   const { stay: t, search: ts, stays: tl } = dict;
   const params = useSearchParams();
   const money = useMoney();
@@ -44,7 +54,10 @@ export function BookingCard({ lang, listing, dict }: Props) {
   const [panel, setPanel] = useState<"dates" | "guests" | "request" | null>(null);
   const [range, setRange] = useState<DateRange | undefined>(() => {
     const from = parseDate(params.get("checkin") ?? undefined);
-    return from ? { from, to: parseDate(params.get("checkout") ?? undefined) } : undefined;
+    const to = parseDate(params.get("checkout") ?? undefined);
+    // Dates carried over from the search are dropped if any of those nights is already taken.
+    if (!from || nightsOf({ from, to }).some((n) => availability.unavailable.includes(n))) return undefined;
+    return { from, to };
   });
   const cap = (n: number) => Math.min(Math.max(n, 0), listing.guests);
   const [adults, setAdults] = useState(() => cap(Number(params.get("adults")) || 0));
@@ -55,8 +68,10 @@ export function BookingCard({ lang, listing, dict }: Props) {
   const nights = nightsBetween(range);
   const guests = adults + children;
   const transferUsd = transfer === "none" ? 0 : site.transferUsd[transfer];
-  // Each line is rounded in the visitor's currency, and the total is their sum.
-  const staySum = money.amount(listing.priceUsd) * nights;
+  // Each night is priced on its own (the owner can set special prices), rounded in the visitor's
+  // currency, and the total is their sum.
+  const nightPrices = nightsOf(range).map((n) => availability.prices[n] ?? listing.priceUsd);
+  const staySum = nightPrices.reduce((sum, usd) => sum + money.amount(usd), 0);
   const transferSum = money.amount(transferUsd);
   const total = staySum + transferSum;
 
@@ -64,11 +79,15 @@ export function BookingCard({ lang, listing, dict }: Props) {
   // instead of "× 0 nights" and "+₾0".
   const [lastNights, setLastNights] = useState(nights);
   if (nights > 0 && nights !== lastNights) setLastNights(nights);
+  const [lastStay, setLastStay] = useState({ sum: staySum, uniform: listing.priceUsd as number | null });
+  const uniform = nightPrices.every((p) => p === nightPrices[0]) ? (nightPrices[0] ?? listing.priceUsd) : null;
+  if (nights > 0 && (staySum !== lastStay.sum || uniform !== lastStay.uniform)) setLastStay({ sum: staySum, uniform });
   const [lastTransfer, setLastTransfer] = useState<Exclude<Transfer, "none">>("oneWay");
   if (transfer !== "none" && transfer !== lastTransfer) setLastTransfer(transfer);
   const lineNights = nights || lastNights;
   const lineTransfer = transfer === "none" ? lastTransfer : transfer;
-  const lineStay = money.amount(listing.priceUsd) * lineNights;
+  const lineStay = nights ? staySum : lastStay.sum;
+  const lineUniform = nights ? uniform : lastStay.uniform;
   const lineTransferSum = money.amount(site.transferUsd[lineTransfer]);
   const transferLabels: Record<Transfer, string> = {
     none: t.transferNone,
@@ -211,7 +230,8 @@ export function BookingCard({ lang, listing, dict }: Props) {
           <dl className="pt-5 text-[15px]">
             <div className="flex justify-between gap-4">
               <dt className="text-muted">
-                {format(listing.priceUsd)} × {lineNights} {plural(lineNights, ts.nights, lang)}
+                {lineUniform !== null && <>{format(lineUniform)} × </>}
+                {lineNights} {plural(lineNights, ts.nights, lang)}
               </dt>
               <dd>{money.format(lineStay)}</dd>
             </div>
@@ -248,7 +268,15 @@ export function BookingCard({ lang, listing, dict }: Props) {
               <X className="size-5" />
             </button>
           </div>
-          <RangeCalendar lang={lang} t={ts} range={range} onChange={setRange} onDone={close} showSummary />
+          <RangeCalendar
+            lang={lang}
+            t={ts}
+            range={range}
+            onChange={setRange}
+            onDone={close}
+            unavailable={availability.unavailable}
+            showSummary
+          />
         </div>
       </Dialog>
 

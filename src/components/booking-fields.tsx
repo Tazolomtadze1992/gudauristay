@@ -4,7 +4,7 @@ import { useState } from "react";
 import { DayPicker, type DateRange } from "react-day-picker";
 import { enUS, ka, ru } from "react-day-picker/locale";
 import "react-day-picker/style.css";
-import { differenceInCalendarDays, format, isAfter, isValid, parseISO, startOfToday } from "date-fns";
+import { addDays, differenceInCalendarDays, format, isAfter, isValid, parseISO, startOfToday } from "date-fns";
 import { Minus, Plus } from "lucide-react";
 import { plural, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
@@ -19,6 +19,12 @@ export const fmtDate = (d: Date, lang: Locale) => format(d, "d MMM", { locale: p
 export const isoDate = (d: Date) => format(d, "yyyy-MM-dd");
 export const nightsBetween = (r?: DateRange) =>
   r?.from && r?.to ? differenceInCalendarDays(r.to, r.from) : 0;
+
+/** The nights of a stay by date ("2026-12-10"), check-in night first; empty until both dates are set. */
+export function nightsOf(r?: DateRange): string[] {
+  const n = nightsBetween(r);
+  return n > 0 ? Array.from({ length: n }, (_, i) => isoDate(addDays(r!.from!, i))) : [];
+}
 
 export const parseDate = (s?: string) => {
   if (!s) return undefined;
@@ -48,12 +54,15 @@ export function RangeCalendar({
   onChange,
   onDone,
   showSummary = false,
+  unavailable,
 }: {
   lang: Locale;
   t: Dictionary["search"];
   range: DateRange | undefined;
   onChange: (r: DateRange | undefined) => void;
   onDone: () => void;
+  /** Nights already taken ("2026-12-10"); those days can't be a check-in or fall inside a stay. */
+  unavailable?: string[];
   /** Show Check-in / Check-out boxes above the calendar (for when the form fields are hidden). */
   showSummary?: boolean;
 }) {
@@ -64,8 +73,21 @@ export function RangeCalendar({
 
   // While choosing check-out, preview the stay up to the hovered day.
   const preview = picking === "checkOut" && hovered && range?.from && isAfter(hovered, range.from) ? hovered : undefined;
-  const end = range?.to ?? preview;
   const from = range?.from;
+  const taken = new Set(unavailable);
+  // While choosing check-out, the stay can run up to the first taken night: the guest can still
+  // check out that morning, but no later.
+  const limit =
+    picking === "checkOut" && from && taken.size
+      ? [...taken].filter((d) => d > isoDate(from)).sort()[0]
+      : undefined;
+  const end = range?.to ?? (preview && limit && isoDate(preview) > limit ? undefined : preview);
+  const isDisabled = (day: Date) => {
+    if (day < startOfToday()) return true;
+    const key = isoDate(day);
+    if (picking === "checkOut" && from && isAfter(day, from)) return !!limit && key > limit;
+    return taken.has(key);
+  };
 
   const hint =
     nights > 0
@@ -99,7 +121,7 @@ export function RangeCalendar({
         numberOfMonths={isWide ? 2 : 1}
         locale={pickerLocales[lang]}
         weekStartsOn={1}
-        disabled={{ before: startOfToday() }}
+        disabled={isDisabled}
         startMonth={new Date()}
         defaultMonth={range?.from}
         onDayClick={(day, modifiers) => {
@@ -112,6 +134,7 @@ export function RangeCalendar({
           band: from && end ? { after: from, before: end } : [],
           startBand: from && end ? [from] : [],
           endBand: from && end ? [end] : [],
+          taken: (day: Date) => taken.has(isoDate(day)),
         }}
         modifiersClassNames={{
           start: "day-start",
@@ -119,6 +142,7 @@ export function RangeCalendar({
           band: "day-band",
           startBand: "day-start-band",
           endBand: "day-end-band",
+          taken: "day-taken",
         }}
       />
       <div className="mt-3 flex items-center justify-between gap-4 border-t border-line pt-4">

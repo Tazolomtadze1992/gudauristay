@@ -10,6 +10,7 @@ import { ShareButton } from "@/components/stay/share-button";
 import { hasLocale, plural, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
 import { formatDistance } from "@/lib/format";
+import { getAvailability } from "@/lib/availability";
 import { getListing, listings, type Listing } from "@/lib/listings";
 
 export function generateStaticParams() {
@@ -147,7 +148,7 @@ async function Stay({ params }: { params: PageProps<"/[lang]/stays/[id]">["param
 
         <aside id="book" className="scroll-mt-24 lg:sticky lg:top-24 lg:self-start">
           <Suspense fallback={<BookingCardShell />}>
-            <BookingCard lang={lang} listing={booking} dict={bookingDict} />
+            <AvailableBookingCard id={listing.id} lang={lang} listing={booking} dict={bookingDict} />
           </Suspense>
         </aside>
       </div>
@@ -203,6 +204,12 @@ function PolicyCard({ title, text }: { title: string; text: string }) {
       <p className="mt-1.5 text-sm leading-relaxed text-muted">{text}</p>
     </div>
   );
+}
+
+/** The booking card, with nights already taken (and special prices) from the owner's calendar. */
+async function AvailableBookingCard({ id, ...props }: { id: string } & Omit<React.ComponentProps<typeof BookingCard>, "availability">) {
+  const availability = await getAvailability(id);
+  return <BookingCard {...props} availability={availability} />;
 }
 
 function BookingCardShell() {
