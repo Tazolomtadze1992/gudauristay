@@ -6,7 +6,6 @@ export function navLinks(lang: Locale, nav: Dictionary["nav"]) {
     { href: `/${lang}/stays`, label: nav.stays },
     { href: `/${lang}/services`, label: nav.services },
     { href: `/${lang}/owners`, label: nav.owners },
-    { href: `/${lang}/about`, label: nav.about },
     { href: `/${lang}/contact`, label: nav.contact },
   ];
 }

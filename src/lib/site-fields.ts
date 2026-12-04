@@ -91,24 +91,6 @@ export const siteSections: SiteSection[] = [
     photos: [],
   },
   {
-    id: "about",
-    title: "ჩვენ შესახებ",
-    description: "„ჩვენ შესახებ“ გვერდი.",
-    texts: [
-      { path: "aboutPage.title", label: "სათაური", kind: "text" },
-      { path: "aboutPage.intro", label: "შესავალი", kind: "textarea" },
-      { path: "aboutPage.story", label: "ისტორია", kind: "lines", help: "თითო აბზაცი ცალკე ხაზზე." },
-      { path: "aboutPage.winterText", label: "ზამთარი", kind: "textarea" },
-      { path: "aboutPage.summerText", label: "ზაფხული", kind: "textarea" },
-      { path: "aboutPage.values", label: "როგორ ვმასპინძლობთ", kind: "pairs" },
-    ],
-    photos: [
-      { key: "about.hero", label: "მთავარი ფოტო", max: 1 },
-      { key: "about.winter", label: "ზამთრის ფოტო", max: 1 },
-      { key: "about.summer", label: "ზაფხულის ფოტო", max: 1 },
-    ],
-  },
-  {
     id: "owners",
     title: "მეპატრონეებისთვის",
     description: "„მეპატრონეებისთვის“ გვერდი.",

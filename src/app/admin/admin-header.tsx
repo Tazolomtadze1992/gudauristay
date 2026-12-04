@@ -1,10 +1,6 @@
 import Link from "next/link";
-import {
-  ChevronLeft,
-  CircleUserRound,
-  LogOut,
-  MountainSnow,
-} from "lucide-react";
+import { ChevronLeft, CircleUserRound, LogOut } from "lucide-react";
+import { LogoMark } from "@/components/logo-marks";
 import { signOut } from "./actions";
 import { t } from "./strings";
 
@@ -23,9 +19,7 @@ export function AdminHeader({ back = false }: { back?: boolean | "site" }) {
           </Link>
         ) : (
           <Link href="/admin" className="flex items-center gap-2">
-            <span className="grid size-8 place-items-center rounded-full bg-accent text-white">
-              <MountainSnow className="size-4" />
-            </span>
+            <LogoMark variant="2" className="h-6 w-auto shrink-0" />
             <span className="font-bold">{t.panel}</span>
           </Link>
         )}

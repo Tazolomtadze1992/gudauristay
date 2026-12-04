@@ -21,9 +21,6 @@ const unsplash = (id: string, w = 1600) => `https://images.unsplash.com/photo-${
 export const defaultPhotos: Record<string, string[]> = {
   hero: [unsplash("1418985991508-e47386d96a71", 2400)],
   owners: [unsplash("1542718610-a1d656d1884c", 1400)],
-  "about.hero": [unsplash("1517299321609-52687d1bc55a")],
-  "about.winter": [unsplash("1551698618-1dfe5d97d256")],
-  "about.summer": [unsplash("1464822759023-fed622ff2c3b")],
   ...Object.fromEntries(services.map((s) => [`service.${s.key}`, s.images])),
 };
 
