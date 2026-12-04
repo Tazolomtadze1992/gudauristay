@@ -7,15 +7,23 @@ import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { services } from "@/lib/services";
 import { getSitePhotos } from "@/lib/site-content";
+import { pageMetadata } from "@/lib/seo";
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/services">) {
+export async function generateMetadata({
+  params,
+}: PageProps<"/[lang]/services">) {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const s = (await getDictionary(lang)).services;
-  return { title: `${s.pageTitle} · Gudauri Stay`, description: s.metaDescription };
+  return pageMetadata(lang, "/services", {
+    title: `${s.pageTitle} · Gudauri Stay`,
+    description: s.metaDescription,
+  });
 }
 
-export default async function ServicesPage({ params }: PageProps<"/[lang]/services">) {
+export default async function ServicesPage({
+  params,
+}: PageProps<"/[lang]/services">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const dict = await getDictionary(lang);
@@ -24,13 +32,19 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 sm:pt-14">
-      <h1 className="text-[34px] font-semibold tracking-tight sm:text-[44px]">{s.pageTitle}</h1>
+      <h1 className="text-[34px] font-semibold tracking-tight sm:text-[44px]">
+        {s.pageTitle}
+      </h1>
 
       <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         {services.map((svc, i) => {
           const item = s.items[svc.key];
           return (
-            <Link key={svc.slug} href={`/${lang}/services/${svc.slug}`} className="group block">
+            <Link
+              key={svc.slug}
+              href={`/${lang}/services/${svc.slug}`}
+              className="group block"
+            >
               <div className="photo-edge relative aspect-[4/3] overflow-hidden rounded-3xl bg-subtle">
                 <Image
                   src={photos[`service.${svc.key}`][0] ?? svc.images[0]}
@@ -47,7 +61,9 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                 </span>
               </div>
-              <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{item.text}</p>
+              <p className="mt-1.5 text-[15px] leading-relaxed text-muted">
+                {item.text}
+              </p>
             </Link>
           );
         })}

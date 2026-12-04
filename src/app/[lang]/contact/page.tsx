@@ -7,12 +7,18 @@ import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { contactLinks, site } from "@/lib/site";
 import { getContacts } from "@/lib/site-content";
+import { pageMetadata } from "@/lib/seo";
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/contact">) {
+export async function generateMetadata({
+  params,
+}: PageProps<"/[lang]/contact">) {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const c = (await getDictionary(lang)).contactPage;
-  return { title: `${c.metaTitle} · Gudauri Stay`, description: c.metaDescription };
+  return pageMetadata(lang, "/contact", {
+    title: `${c.metaTitle} · Gudauri Stay`,
+    description: c.metaDescription,
+  });
 }
 
 type Channel = {
@@ -25,7 +31,9 @@ type Channel = {
   badge?: string;
 };
 
-export default async function ContactPage({ params }: PageProps<"/[lang]/contact">) {
+export default async function ContactPage({
+  params,
+}: PageProps<"/[lang]/contact">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const dict = await getDictionary(lang);
@@ -80,8 +88,12 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 sm:pt-14">
-      <h1 className="text-[34px] font-semibold tracking-tight sm:text-[48px]">{c.title}</h1>
-      <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted">{c.intro}</p>
+      <h1 className="text-[34px] font-semibold tracking-tight sm:text-[48px]">
+        {c.title}
+      </h1>
+      <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted">
+        {c.intro}
+      </p>
 
       <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {channels.map((ch) => {
@@ -102,14 +114,18 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="text-lg font-semibold text-ink">{ch.label}</span>
+                    <span className="text-lg font-semibold text-ink">
+                      {ch.label}
+                    </span>
                     {ch.badge && (
                       <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-ink">
                         {ch.badge}
                       </span>
                     )}
                   </span>
-                  <span className="mt-0.5 truncate text-[15px] text-muted">{ch.value}</span>
+                  <span className="mt-0.5 truncate text-[15px] text-muted">
+                    {ch.value}
+                  </span>
                 </span>
                 <ArrowUpRight className="size-5 shrink-0 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
               </a>
@@ -142,7 +158,9 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
         >
           <span>
             <span className="block text-white">{c.ownersText}</span>
-            <span className="mt-1 block text-lg font-semibold">{c.ownersLink}</span>
+            <span className="mt-1 block text-lg font-semibold">
+              {c.ownersLink}
+            </span>
           </span>
           <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-accent-ink">
             <ArrowRight className="size-5 transition-transform group-hover:translate-x-0.5" />

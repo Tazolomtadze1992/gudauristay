@@ -3,7 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CableCar, ChevronRight } from "lucide-react";
 import { Amenities } from "@/components/stay/amenities";
-import { BookingCard, MobileBookBar, type BookingListing } from "@/components/stay/booking-card";
+import {
+  BookingCard,
+  MobileBookBar,
+  type BookingListing,
+} from "@/components/stay/booking-card";
 import { Gallery } from "@/components/stay/gallery";
 import { LocationMap } from "@/components/stay/location-map";
 import { ShareButton } from "@/components/stay/share-button";
@@ -13,6 +17,9 @@ import { formatDistance } from "@/lib/format";
 import { getAvailability } from "@/lib/availability";
 import { getListing, getListings } from "@/lib/listing-store";
 import type { Listing } from "@/lib/listings";
+import { JsonLd } from "@/components/json-ld";
+import { apartmentData, pageMetadata } from "@/lib/seo";
+import { site } from "@/lib/site";
 
 export async function generateStaticParams() {
   const ids = (await getListings()).map((l) => ({ id: l.id }));
@@ -21,11 +28,17 @@ export async function generateStaticParams() {
   return ids.length ? ids : [{ id: "__none__" }];
 }
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/stays/[id]">) {
+export async function generateMetadata({
+  params,
+}: PageProps<"/[lang]/stays/[id]">) {
   const { lang, id } = await params;
   const listing = await getListing(id);
   if (!hasLocale(lang) || !listing) return {};
-  return { title: `${listing.title[lang]} · Gudauri Stay`, description: listing.description[lang] };
+  return pageMetadata(lang, `/stays/${id}`, {
+    title: `${listing.title[lang]} · Gudauri Stay`,
+    description: listing.description[lang],
+    images: listing.images,
+  });
 }
 
 export default function StayPage({ params }: PageProps<"/[lang]/stays/[id]">) {
@@ -36,7 +49,11 @@ export default function StayPage({ params }: PageProps<"/[lang]/stays/[id]">) {
   );
 }
 
-async function Stay({ params }: { params: PageProps<"/[lang]/stays/[id]">["params"] }) {
+async function Stay({
+  params,
+}: {
+  params: PageProps<"/[lang]/stays/[id]">["params"];
+}) {
   const { lang, id } = await params;
   if (!hasLocale(lang)) notFound();
   const listing = await getListing(id);
@@ -48,7 +65,9 @@ async function Stay({ params }: { params: PageProps<"/[lang]/stays/[id]">["param
   const meta = [
     t.entireApartment,
     `${listing.guests} ${plural(listing.guests, dict.stays.guests, lang)}`,
-    listing.bedrooms ? `${listing.bedrooms} ${plural(listing.bedrooms, dict.stays.bedrooms, lang)}` : dict.stays.studio,
+    listing.bedrooms
+      ? `${listing.bedrooms} ${plural(listing.bedrooms, dict.stays.bedrooms, lang)}`
+      : dict.stays.studio,
     `${listing.beds} ${plural(listing.beds, dict.stays.beds, lang)}`,
     `${listing.bathrooms} ${plural(listing.bathrooms, t.bathrooms, lang)}`,
   ];
@@ -62,7 +81,25 @@ async function Stay({ params }: { params: PageProps<"/[lang]/stays/[id]">["param
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-8">
-      <nav className="flex items-center gap-1.5 text-sm text-muted" aria-label="Breadcrumb">
+      <JsonLd
+        data={apartmentData({
+          lang,
+          id: listing.id,
+          title,
+          description: listing.description[lang],
+          images: listing.images,
+          bedrooms: listing.bedrooms,
+          bathrooms: listing.bathrooms,
+          guests: listing.guests,
+          location: listing.location,
+          amenities: listing.amenities.map((a) => dict.amenities[a]),
+          breadcrumb: { home: site.name, stays: dict.nav.stays },
+        })}
+      />
+      <nav
+        className="flex items-center gap-1.5 text-sm text-muted"
+        aria-label="Breadcrumb"
+      >
         <Link href={`/${lang}/stays`} className="hover:text-ink">
           {t.breadcrumb}
         </Link>
@@ -71,7 +108,9 @@ async function Stay({ params }: { params: PageProps<"/[lang]/stays/[id]">["param
       </nav>
 
       <div className="mt-3 flex items-start justify-between gap-4">
-        <h1 className="text-[26px] font-semibold leading-tight tracking-tight sm:text-[34px]">{title}</h1>
+        <h1 className="text-[26px] font-semibold leading-tight tracking-tight sm:text-[34px]">
+          {title}
+        </h1>
         <ShareButton title={title} label={t.share} copiedLabel={t.copied} />
       </div>
 
@@ -92,7 +131,13 @@ async function Stay({ params }: { params: PageProps<"/[lang]/stays/[id]">["param
         <Gallery
           images={listing.images}
           title={title}
-          t={{ showAllPhotos: t.showAllPhotos, close: t.close, photo: t.photo, prev: dict.stays.prevPhoto, next: dict.stays.nextPhoto }}
+          t={{
+            showAllPhotos: t.showAllPhotos,
+            close: t.close,
+            photo: t.photo,
+            prev: dict.stays.prevPhoto,
+            next: dict.stays.nextPhoto,
+          }}
         />
       </div>
 
@@ -109,7 +154,11 @@ async function Stay({ params }: { params: PageProps<"/[lang]/stays/[id]">["param
             <Amenities
               items={listing.amenities}
               labels={dict.amenities}
-              t={{ whatsHere: t.whatsHere, showAllAmenities: t.showAllAmenities, close: t.close }}
+              t={{
+                whatsHere: t.whatsHere,
+                showAllAmenities: t.showAllAmenities,
+                close: t.close,
+              }}
             />
           </Section>
 
@@ -155,9 +204,17 @@ async function Stay({ params }: { params: PageProps<"/[lang]/stays/[id]">["param
           </Section>
         </div>
 
-        <aside id="book" className="scroll-mt-24 lg:sticky lg:top-24 lg:self-start">
+        <aside
+          id="book"
+          className="scroll-mt-24 lg:sticky lg:top-24 lg:self-start"
+        >
           <Suspense fallback={<BookingCardShell />}>
-            <AvailableBookingCard id={listing.id} lang={lang} listing={booking} dict={bookingDict} />
+            <AvailableBookingCard
+              id={listing.id}
+              lang={lang}
+              listing={booking}
+              dict={bookingDict}
+            />
           </Suspense>
         </aside>
       </div>
@@ -176,11 +233,19 @@ async function Stay({ params }: { params: PageProps<"/[lang]/stays/[id]">["param
 function areaText(listing: Listing, lang: Locale, t: Dictionary["stay"]) {
   const minutes = String(Math.max(1, Math.round(listing.gondolaMeters / 80)));
   return t.areaText.map((line) =>
-    line.replace("{distance}", formatDistance(listing.gondolaMeters, lang)).replace("{minutes}", minutes),
+    line
+      .replace("{distance}", formatDistance(listing.gondolaMeters, lang))
+      .replace("{minutes}", minutes),
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <section className="mt-10 border-t border-line pt-10">
       <h2 className="mb-5 text-xl font-semibold tracking-tight">{title}</h2>
@@ -203,7 +268,9 @@ function Bullets({ items }: { items: string[] }) {
 }
 
 function Paragraph({ text }: { text: string }) {
-  return <p className="max-w-2xl text-[15px] leading-relaxed text-ink/85">{text}</p>;
+  return (
+    <p className="max-w-2xl text-[15px] leading-relaxed text-ink/85">{text}</p>
+  );
 }
 
 function PolicyCard({ title, text }: { title: string; text: string }) {
@@ -216,13 +283,21 @@ function PolicyCard({ title, text }: { title: string; text: string }) {
 }
 
 /** The booking card, with nights already taken (and special prices) from the owner's calendar. */
-async function AvailableBookingCard({ id, ...props }: { id: string } & Omit<React.ComponentProps<typeof BookingCard>, "availability">) {
+async function AvailableBookingCard({
+  id,
+  ...props
+}: { id: string } & Omit<
+  React.ComponentProps<typeof BookingCard>,
+  "availability"
+>) {
   const availability = await getAvailability(id);
   return <BookingCard {...props} availability={availability} />;
 }
 
 function BookingCardShell() {
-  return <div className="h-[460px] animate-pulse rounded-3xl motion-reduce:animate-none border border-line bg-surface" />;
+  return (
+    <div className="h-[460px] animate-pulse rounded-3xl motion-reduce:animate-none border border-line bg-surface" />
+  );
 }
 
 function StaySkeleton() {
@@ -241,4 +316,3 @@ function StaySkeleton() {
     </div>
   );
 }
-

@@ -10,20 +10,29 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { getService, services } from "@/lib/services";
 import { contactLinks } from "@/lib/site";
 import { getContacts, getSitePhotos } from "@/lib/site-content";
+import { pageMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return services.map((s) => ({ slug: s.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/services/[slug]">) {
+export async function generateMetadata({
+  params,
+}: PageProps<"/[lang]/services/[slug]">) {
   const { lang, slug } = await params;
   const svc = getService(slug);
   if (!hasLocale(lang) || !svc) return {};
   const item = (await getDictionary(lang)).services.items[svc.key];
-  return { title: `${item.title} · Gudauri Stay`, description: item.lead };
+  return pageMetadata(lang, `/services/${slug}`, {
+    title: `${item.title} · Gudauri Stay`,
+    description: item.lead,
+    images: (await getSitePhotos())[`service.${svc.key}`] ?? svc.images,
+  });
 }
 
-export default function ServicePage({ params }: PageProps<"/[lang]/services/[slug]">) {
+export default function ServicePage({
+  params,
+}: PageProps<"/[lang]/services/[slug]">) {
   return (
     <Suspense fallback={<ServiceSkeleton />}>
       <Service params={params} />
@@ -46,7 +55,11 @@ function ServiceSkeleton() {
   );
 }
 
-async function Service({ params }: { params: PageProps<"/[lang]/services/[slug]">["params"] }) {
+async function Service({
+  params,
+}: {
+  params: PageProps<"/[lang]/services/[slug]">["params"];
+}) {
   const { lang, slug } = await params;
   if (!hasLocale(lang)) notFound();
   const svc = getService(slug);
@@ -70,13 +83,22 @@ async function Service({ params }: { params: PageProps<"/[lang]/services/[slug]"
         </Link>
 
         <div className="mt-5 grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-          <PhotoCarousel images={images.length ? images : svc.images} title={item.title} t={{ prev: s.prev, next: s.next, photo: dict.stay.photo }} />
+          <PhotoCarousel
+            images={images.length ? images : svc.images}
+            title={item.title}
+            t={{ prev: s.prev, next: s.next, photo: dict.stay.photo }}
+          />
 
           <div className="lg:pt-4">
-            <h1 className="text-[34px] font-semibold leading-tight tracking-tight sm:text-[44px]">{item.title}</h1>
+            <h1 className="text-[34px] font-semibold leading-tight tracking-tight sm:text-[44px]">
+              {item.title}
+            </h1>
             <p className="mt-4 text-lg leading-relaxed text-ink">{item.lead}</p>
             {item.body.map((p) => (
-              <p key={p} className="mt-5 text-[15px] leading-relaxed text-muted">
+              <p
+                key={p}
+                className="mt-5 text-[15px] leading-relaxed text-muted"
+              >
                 {p}
               </p>
             ))}
@@ -93,7 +115,9 @@ async function Service({ params }: { params: PageProps<"/[lang]/services/[slug]"
                     <dt className="text-sm text-muted">{label}</dt>
                     <dd className="mt-1">
                       <Price usd={usd} className="text-xl font-bold text-ink" />
-                      <span className="ml-1.5 text-sm text-muted">{s.perCar}</span>
+                      <span className="ml-1.5 text-sm text-muted">
+                        {s.perCar}
+                      </span>
                     </dd>
                   </div>
                 ))}
@@ -103,12 +127,16 @@ async function Service({ params }: { params: PageProps<"/[lang]/services/[slug]"
         </div>
 
         <section className="mt-16 border-t border-line pt-12 sm:mt-20">
-          <h2 className="text-[28px] font-semibold tracking-tight sm:text-[34px]">{item.listTitle}</h2>
+          <h2 className="text-[28px] font-semibold tracking-tight sm:text-[34px]">
+            {item.listTitle}
+          </h2>
           <div className="mt-8 grid max-w-5xl gap-x-16 gap-y-8 sm:grid-cols-2">
             {item.list.map((li) => (
               <div key={li.title}>
                 <h3 className="font-semibold text-ink">{li.title}</h3>
-                <p className="mt-1.5 max-w-md text-[15px] leading-relaxed text-muted">{li.text}</p>
+                <p className="mt-1.5 max-w-md text-[15px] leading-relaxed text-muted">
+                  {li.text}
+                </p>
               </div>
             ))}
           </div>
@@ -118,8 +146,12 @@ async function Service({ params }: { params: PageProps<"/[lang]/services/[slug]"
       <section className="mt-20 bg-subtle">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-14 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
-            <h2 className="text-[28px] font-semibold tracking-tight sm:text-[34px]">{s.moreTitle}</h2>
-            <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">{s.moreText}</p>
+            <h2 className="text-[28px] font-semibold tracking-tight sm:text-[34px]">
+              {s.moreTitle}
+            </h2>
+            <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">
+              {s.moreText}
+            </p>
           </div>
           <AskButton
             label={s.askUs}

@@ -8,7 +8,7 @@ import { Header } from "@/components/header";
 import { hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getRates } from "@/lib/rates";
-import { contactLinks } from "@/lib/site";
+import { contactLinks, siteUrl } from "@/lib/site";
 import { getContacts } from "@/lib/site-content";
 import "../globals.css";
 
@@ -34,11 +34,10 @@ export async function generateMetadata({
   if (!hasLocale(lang)) return {};
   const dict = await getDictionary(lang);
   return {
+    // Makes every relative link in page metadata (canonical, language versions, previews) a full address.
+    metadataBase: new URL(siteUrl),
     title: dict.meta.title,
     description: dict.meta.description,
-    alternates: {
-      languages: Object.fromEntries(locales.map((l) => [l, `/${l}`])),
-    },
   };
 }
 

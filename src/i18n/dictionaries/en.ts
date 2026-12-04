@@ -1,6 +1,8 @@
 import type { Amenity } from "@/lib/listings";
 /** Plural forms per language: English uses one/other, Russian one/few/many, Georgian only other. */
-export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
+export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & {
+  other: string;
+};
 
 const en = {
   meta: {
@@ -46,6 +48,8 @@ const en = {
     close: "Close",
   },
   stays: {
+    metaDescription:
+      "Apartments for rent in Gudauri, Georgia, a short walk from the gondola and ski slopes. See photos, prices and free dates, and book directly with the host.",
     title: "Stays in Gudauri",
     all: "All stays",
     perNight: "a night",
@@ -90,11 +94,13 @@ const en = {
   services: {
     title: "Additional services",
     pageTitle: "Services",
-    metaDescription: "Airport transfers, ski and snowboard rental and ski lessons for your stay in Gudauri.",
+    metaDescription:
+      "Airport transfers, ski and snowboard rental and ski lessons for your stay in Gudauri.",
     all: "All services",
     askOther: "Ask about something else",
     moreTitle: "Something not on this list?",
-    moreText: "A late checkout, a baby cot, groceries in the fridge before you arrive, a table for dinner. Ask. The answer is usually yes.",
+    moreText:
+      "A late checkout, a baby cot, groceries in the fridge before you arrive, a table for dinner. Ask. The answer is usually yes.",
     askUs: "Ask us",
     askTitle: "Ask us anything",
     askIntro: "Choose how to reach us and we'll get back to you soon.",
@@ -117,10 +123,22 @@ const en = {
         ],
         listTitle: "What's included",
         list: [
-          { title: "Met at arrivals", text: "Your driver waits inside the terminal with your name on a sign." },
-          { title: "A fixed price", text: "Per car, not per person, agreed when you book. Nothing extra for delays." },
-          { title: "Room for skis", text: "Tell us about skis and boards and we'll send a car they fit in." },
-          { title: "The way back", text: "Book both legs at once and the car is outside on the morning you leave." },
+          {
+            title: "Met at arrivals",
+            text: "Your driver waits inside the terminal with your name on a sign.",
+          },
+          {
+            title: "A fixed price",
+            text: "Per car, not per person, agreed when you book. Nothing extra for delays.",
+          },
+          {
+            title: "Room for skis",
+            text: "Tell us about skis and boards and we'll send a car they fit in.",
+          },
+          {
+            title: "The way back",
+            text: "Book both legs at once and the car is outside on the morning you leave.",
+          },
         ],
       },
       rental: {
@@ -133,10 +151,22 @@ const en = {
         ],
         listTitle: "What you can rent",
         list: [
-          { title: "Skis & boots", text: "From easy-turning beginner skis to stiffer ones for the red runs." },
-          { title: "Snowboards", text: "Boards, bindings and boots, set up for regular or goofy." },
-          { title: "Helmets & goggles", text: "Helmets for everyone, goggles for flat-light days." },
-          { title: "Kids' sizes", text: "Small skis, boots and helmets for children from about four." },
+          {
+            title: "Skis & boots",
+            text: "From easy-turning beginner skis to stiffer ones for the red runs.",
+          },
+          {
+            title: "Snowboards",
+            text: "Boards, bindings and boots, set up for regular or goofy.",
+          },
+          {
+            title: "Helmets & goggles",
+            text: "Helmets for everyone, goggles for flat-light days.",
+          },
+          {
+            title: "Kids' sizes",
+            text: "Small skis, boots and helmets for children from about four.",
+          },
         ],
       },
       instructors: {
@@ -149,10 +179,22 @@ const en = {
         ],
         listTitle: "Lessons",
         list: [
-          { title: "First time on skis", text: "From putting the skis on to your first green run, without the fear." },
-          { title: "Children", text: "Short, playful lessons with instructors who are good with kids." },
-          { title: "Snowboarding", text: "Falling leaf to linked turns, usually in two or three mornings." },
-          { title: "Off-piste", text: "Gudauri's freeride is famous. Go with someone who knows where it's safe." },
+          {
+            title: "First time on skis",
+            text: "From putting the skis on to your first green run, without the fear.",
+          },
+          {
+            title: "Children",
+            text: "Short, playful lessons with instructors who are good with kids.",
+          },
+          {
+            title: "Snowboarding",
+            text: "Falling leaf to linked turns, usually in two or three mornings.",
+          },
+          {
+            title: "Off-piste",
+            text: "Gudauri's freeride is famous. Go with someone who knows where it's safe.",
+          },
         ],
       },
     },
@@ -163,35 +205,59 @@ const en = {
     text: "We look after it like it's our own and send you the income every month.",
     cta: "See how it works",
     points: [
-      { title: "Listed everywhere", text: "On Airbnb, Booking.com and our own site, priced for each season." },
-      { title: "Guests handled", text: "Check-ins, questions and late-night messages. We answer, not you." },
-      { title: "Cleaned and cared for", text: "Fresh linen after every stay and quick repairs when needed." },
-      { title: "Paid monthly", text: "One transfer a month with a clear statement." },
+      {
+        title: "Listed everywhere",
+        text: "On Airbnb, Booking.com and our own site, priced for each season.",
+      },
+      {
+        title: "Guests handled",
+        text: "Check-ins, questions and late-night messages. We answer, not you.",
+      },
+      {
+        title: "Cleaned and cared for",
+        text: "Fresh linen after every stay and quick repairs when needed.",
+      },
+      {
+        title: "Paid monthly",
+        text: "One transfer a month with a clear statement.",
+      },
     ],
   },
   ownersPage: {
     metaTitle: "For owners",
-    metaDescription: "Full management for your apartment in Gudauri: listings, pricing, guests, cleaning and a monthly payout.",
+    metaDescription:
+      "Full management for your apartment in Gudauri: listings, pricing, guests, cleaning and a monthly payout.",
     title: "Full management for your apartment in Gudauri",
     getInTouch: "Get in touch",
-    platformsTitle: "Professional photos, a great listing and a place on every major booking site.",
-    platformsText: "One shared calendar for all of them. A booking on one site blocks the same dates everywhere else, so there are no double bookings.",
+    platformsTitle:
+      "Professional photos, a great listing and a place on every major booking site.",
+    platformsText:
+      "One shared calendar for all of them. A booking on one site blocks the same dates everywhere else, so there are no double bookings.",
     pricingTitle: "Price optimisation",
-    pricingText: "Prices set for every week of the season: higher for New Year and the February holidays, lower on quiet weeks, so the apartment stays booked.",
+    pricingText:
+      "Prices set for every week of the season: higher for New Year and the February holidays, lower on quiet weeks, so the apartment stays booked.",
     cleaningTitle: "Cleaning and maintenance",
-    cleaningChecks: ["Fresh linen after every guest", "Cleaning and restocking", "Repairs and maintenance handled by us"],
-    cleaningText: "Cleaning after every stay, with repairs and maintenance taken care of for you.",
+    cleaningChecks: [
+      "Fresh linen after every guest",
+      "Cleaning and restocking",
+      "Repairs and maintenance handled by us",
+    ],
+    cleaningText:
+      "Cleaning after every stay, with repairs and maintenance taken care of for you.",
     paidTitle: "Paid once a month",
     nights: { one: "{n} night", other: "{n} nights" } as PluralForms,
     received: "Received",
     yourAccount: "Your account",
-    paidText: "We collect payments from every booking site and send your earnings once a month, in GEL, with one clear statement.",
+    paidText:
+      "We collect payments from every booking site and send your earnings once a month, in GEL, with one clear statement.",
     guestsTitle: "We look after the guests",
-    guestsText: "Questions before arrival, check-in, a heater that won't turn on at midnight. Guests message us, not you.",
+    guestsText:
+      "Questions before arrival, check-in, a heater that won't turn on at midnight. Guests message us, not you.",
     chatToday: "Today 14:02",
     chatQuestion: "What time can we check in?",
     chatRead: "Read 14:02",
-    chatAnswer: "From 3pm. Your door code and directions arrive the day before.",
+    chatAnswer:
+      "From 3pm. Your door code and directions arrive the day before.",
     talkTitle: "Talk to us about your apartment",
     callUs: "Or call us",
     hours: "10:00 to 18:00, every day",
@@ -202,20 +268,24 @@ const en = {
       countryCode: "Country code",
       optional: "optional",
       message: "Message",
-      messagePlaceholder: "Where is the apartment, how many bedrooms, is it rented out already?",
+      messagePlaceholder:
+        "Where is the apartment, how many bedrooms, is it rented out already?",
       send: "Send",
       sending: "Sending…",
       sentTitle: "Thank you!",
       sentText: "We've got your message and will get back to you soon.",
       invalid: "Please add your name and a valid email.",
-      error: "Something went wrong. Please call us or message us on WhatsApp instead.",
+      error:
+        "Something went wrong. Please call us or message us on WhatsApp instead.",
     },
   },
   contactPage: {
     metaTitle: "Contact",
-    metaDescription: "WhatsApp, Telegram, phone, email, Instagram or Facebook: reach Gudauri Stay however suits you.",
+    metaDescription:
+      "WhatsApp, Telegram, phone, email, Instagram or Facebook: reach Gudauri Stay however suits you.",
     title: "Get in touch",
-    intro: "Questions about a stay, a transfer or your apartment? Message us wherever suits you. A real person answers.",
+    intro:
+      "Questions about a stay, a transfer or your apartment? Message us wherever suits you. A real person answers.",
     call: "Call us",
     email: "Email",
     fastest: "Fastest reply",
@@ -282,13 +352,15 @@ const en = {
     transferOneWay: "One way",
     transferRound: "Round trip",
     total: "Total",
-    noCharge: "Sending a request is free. We'll confirm availability in the chat you choose, usually within the hour.",
+    noCharge:
+      "Sending a request is free. We'll confirm availability in the chat you choose, usually within the hour.",
     maxGuests: "This apartment fits up to {n} guests.",
     requestMessage:
-      "Hi! I'd like to book \"{title}\".\nDates: {checkIn} – {checkOut} ({nights})\nGuests: {guests}\nAirport transfer: {transfer}\nEstimated total: {total}\n{url}",
+      'Hi! I\'d like to book "{title}".\nDates: {checkIn} – {checkOut} ({nights})\nGuests: {guests}\nAirport transfer: {transfer}\nEstimated total: {total}\n{url}',
     request: {
       title: "How would you like to book?",
-      intro: "Choose how to reach us. Your dates, guests and total go with the message.",
+      intro:
+        "Choose how to reach us. Your dates, guests and total go with the message.",
       whatsapp: "Message ready to send",
       email: "Email ready to send",
       paste: "We copy your details, you paste them in the chat",
@@ -329,7 +401,8 @@ const en = {
     bathtub: "Bathtub",
   } satisfies Record<Amenity, string>,
   footer: {
-    about: "Cozy apartments in Gudauri, close to the slopes in winter and the trails in summer.",
+    about:
+      "Cozy apartments in Gudauri, close to the slopes in winter and the trails in summer.",
     explore: "Explore",
     contact: "Contact",
     follow: "Follow us",
