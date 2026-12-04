@@ -1,4 +1,4 @@
-import { listings } from "./listings";
+import { sampleListings } from "./listings";
 
 /**
  * Content for the About page that has to be real before it goes live.
@@ -10,7 +10,7 @@ import { listings } from "./listings";
 export const about = {
   stats: {
     sample: true,
-    apartments: listings.length,
+    apartments: sampleListings.length,
     guests: "2,400+",
     rating: "4.9",
     since: 2019,

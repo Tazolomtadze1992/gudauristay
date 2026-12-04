@@ -10,8 +10,15 @@ let loader: Promise<void> | null = null;
 let authFailed = false;
 const authListeners = new Set<() => void>();
 
+/** Calls `listener` if Google rejects the key (now or later); returns an unsubscribe function. */
+export function onMapsAuthFailure(listener: () => void) {
+  if (authFailed) listener();
+  authListeners.add(listener);
+  return () => void authListeners.delete(listener);
+}
+
 /** Loads the Maps JavaScript API once per page. */
-function loadMaps(key: string, lang: Locale) {
+export function loadMaps(key: string, lang: Locale) {
   if (loader) return loader;
   loader = new Promise<void>((resolve, reject) => {
     const w = window as MapsWindow;

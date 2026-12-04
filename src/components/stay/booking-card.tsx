@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Car, ChevronDown, X } from "lucide-react";
 import { plural, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { site } from "@/lib/site";
+import { useContacts } from "../contacts";
 import {
   fmtDate,
   GuestCounters,
@@ -67,6 +67,7 @@ export function BookingCard({ lang, listing, dict, availability = NO_AVAILABILIT
 
   const nights = nightsBetween(range);
   const guests = adults + children;
+  const site = useContacts();
   const transferUsd = transfer === "none" ? 0 : site.transferUsd[transfer];
   // Each night is priced on its own (the owner can set special prices), rounded in the visitor's
   // currency, and the total is their sum.

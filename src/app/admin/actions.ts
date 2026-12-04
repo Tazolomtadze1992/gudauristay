@@ -2,9 +2,11 @@
 
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { isAdminEmail, requireOwner } from "@/lib/admin/auth";
+import { createClient } from "@supabase/supabase-js";
+import { isOwnerUser, requireOwner } from "@/lib/admin/auth";
 import { availabilityTag, feedSources, loadFeeds, todayInGeorgia, type FeedSource } from "@/lib/availability";
-import { getListing } from "@/lib/listings";
+import { getAdminListing } from "@/lib/listing-store";
+import { supabasePublicKey, supabaseUrl } from "@/lib/supabase/env";
 import { authClient } from "@/lib/supabase/server";
 import { serviceClient } from "@/lib/supabase/service";
 import { t } from "./strings";
@@ -16,11 +18,14 @@ export type FormState = { email?: string; error?: string };
 export async function signIn(_prev: FormState, form: FormData): Promise<FormState> {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
-  if (!isAdminEmail(email)) return { email, error: t.login.notAllowed };
 
   const supabase = await authClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { email, error: t.login.wrong };
+  if (!isOwnerUser(data.user)) {
+    await supabase.auth.signOut();
+    return { email, error: t.login.notAllowed };
+  }
   redirect("/admin");
 }
 
@@ -36,13 +41,70 @@ export async function setPassword(_prev: FormState, form: FormData): Promise<For
 
   const supabase = await authClient();
   const { data } = await supabase.auth.getUser();
-  if (!isAdminEmail(data.user?.email)) return { error: t.setPassword.expired };
+  if (!isOwnerUser(data.user)) return { error: t.setPassword.expired };
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
     console.error("Admin password not set:", error.message);
     return { error: t.setPassword.failed };
   }
   redirect("/admin");
+}
+
+/* ------------------------------------------------------------------ account */
+
+export type AccountState = { ok?: boolean; error?: string; email?: string };
+
+/** Checks a password without touching the browser's login (a separate, throwaway client). */
+async function passwordIsRight(email: string, password: string) {
+  if (!password) return false;
+  const probe = createClient(supabaseUrl, supabasePublicKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { error } = await probe.auth.signInWithPassword({ email, password });
+  return !error;
+}
+
+/** Changes the owner's password; asks for the current one first. */
+export async function changePassword(_prev: AccountState, form: FormData): Promise<AccountState> {
+  const owner = await requireOwner();
+  const current = String(form.get("current") ?? "");
+  const password = String(form.get("password") ?? "");
+  const repeat = String(form.get("repeat") ?? "");
+  if (password.length < 8) return { error: t.setPassword.tooShort };
+  if (password !== repeat) return { error: t.setPassword.mismatch };
+  if (!(await passwordIsRight(owner.email, current))) return { error: t.account.wrongCurrent };
+
+  const supabase = await authClient();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    console.error("Admin password not changed:", error.message);
+    return { error: /different|same/i.test(error.message) ? t.account.samePassword : t.setPassword.failed };
+  }
+  return { ok: true };
+}
+
+/**
+ * Changes the email the owner signs in with, straight away (no confirmation email: Supabase's free
+ * email service can't reach him). Asks for his password first, and marks the account as the
+ * owner's so the new address works without changing ADMIN_EMAILS.
+ */
+export async function changeEmail(_prev: AccountState, form: FormData): Promise<AccountState> {
+  const owner = await requireOwner();
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const current = String(form.get("current") ?? "");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { email, error: t.account.badEmail };
+  if (email === owner.email.toLowerCase()) return { email, error: t.account.sameEmail };
+  if (!(await passwordIsRight(owner.email, current))) return { email, error: t.account.wrongCurrent };
+
+  const admin = serviceClient()?.auth.admin;
+  if (!admin) return { email, error: t.account.failed };
+  const { error } = await admin.updateUserById(owner.id, { email, email_confirm: true, app_metadata: { owner: true } });
+  if (error) {
+    console.error("Admin email not changed:", error.message);
+    return { email, error: /already|registered|exists/i.test(error.message) ? t.account.emailTaken : t.account.failed };
+  }
+  // The login cookie still names the old email until it's refreshed.
+  await (await authClient()).auth.refreshSession();
+  refresh();
+  return { ok: true, email };
 }
 
 export async function signOut() {
@@ -57,8 +119,8 @@ export type SaveResult = { ok: true } | { ok: false; error: string };
 
 const isDay = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
 
-function checkListing(listingId: string) {
-  if (!getListing(listingId)) throw new Error("Unknown apartment");
+async function checkListing(listingId: string) {
+  if (!(await getAdminListing(listingId))) throw new Error("Unknown apartment");
   const db = serviceClient();
   if (!db) throw new Error("Database not connected");
   return db;
@@ -75,7 +137,7 @@ export async function updateNights(
 ): Promise<SaveResult> {
   await requireOwner();
   try {
-    const db = checkListing(listingId);
+    const db = await checkListing(listingId);
     const today = todayInGeorgia();
     const nights = [...new Set(days)].filter((d) => isDay(d) && d >= today).slice(0, 400);
     if (!nights.length) return { ok: true };
@@ -129,7 +191,7 @@ export async function updateNights(
 export async function saveFeed(listingId: string, source: FeedSource, url: string): Promise<SaveResult> {
   await requireOwner();
   try {
-    const db = checkListing(listingId);
+    const db = await checkListing(listingId);
     if (!feedSources.includes(source)) throw new Error("Unknown source");
     const link = url.trim();
 
@@ -163,7 +225,7 @@ export async function saveFeed(listingId: string, source: FeedSource, url: strin
 export async function syncNow(listingId: string): Promise<SaveResult> {
   await requireOwner();
   try {
-    checkListing(listingId);
+    await checkListing(listingId);
     await loadFeeds(listingId, { force: true });
     updateTag(availabilityTag(listingId));
     refresh();

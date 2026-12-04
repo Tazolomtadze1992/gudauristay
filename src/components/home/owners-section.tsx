@@ -3,12 +3,13 @@ import Link from "next/link";
 import { ArrowRight, Megaphone, MessageCircle, Sparkles, Wallet } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
+import { getSitePhotos } from "@/lib/site-content";
 
 const icons = [Megaphone, MessageCircle, Sparkles, Wallet];
-const IMAGE = "https://images.unsplash.com/photo-1542718610-a1d656d1884c?w=1400&q=80&auto=format&fit=crop";
 
-export function OwnersSection({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+export async function OwnersSection({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const o = dict.owners;
+  const photos = await getSitePhotos();
   return (
     <section id="owners" className="mx-auto max-w-7xl px-4 pt-24 sm:px-6 sm:pt-28">
       <div className="grid overflow-hidden rounded-4xl bg-subtle lg:grid-cols-[1.15fr_1fr]">
@@ -41,7 +42,7 @@ export function OwnersSection({ lang, dict }: { lang: Locale; dict: Dictionary }
           </Link>
         </div>
         <div className="relative min-h-72">
-          <Image src={IMAGE} alt="" fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
+          <Image src={photos.owners[0]} alt="" fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
         </div>
       </div>
     </section>

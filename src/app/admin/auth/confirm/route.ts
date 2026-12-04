@@ -1,6 +1,6 @@
 import { type EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
-import { isAdminEmail } from "@/lib/admin/auth";
+import { isOwnerUser } from "@/lib/admin/auth";
 import { authClient } from "@/lib/supabase/server";
 
 /**
@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
   if (tokenHash) {
     const supabase = await authClient();
     const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
-    if (!error && isAdminEmail(data.user?.email)) return NextResponse.redirect(to);
+    if (!error && isOwnerUser(data.user)) return NextResponse.redirect(to);
     if (!error) await supabase.auth.signOut();
   }
   to.searchParams.set("expired", "1");

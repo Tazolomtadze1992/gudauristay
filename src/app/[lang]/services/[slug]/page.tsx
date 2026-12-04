@@ -8,7 +8,8 @@ import { PhotoCarousel } from "@/components/services/photo-carousel";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getService, services } from "@/lib/services";
-import { site } from "@/lib/site";
+import { contactLinks } from "@/lib/site";
+import { getContacts, getSitePhotos } from "@/lib/site-content";
 
 export function generateStaticParams() {
   return services.map((s) => ({ slug: s.slug }));
@@ -53,6 +54,9 @@ async function Service({ params }: { params: PageProps<"/[lang]/services/[slug]"
   const dict = await getDictionary(lang);
   const s = dict.services;
   const item = s.items[svc.key];
+  const site = contactLinks(await getContacts());
+  const photos = await getSitePhotos();
+  const images = photos[`service.${svc.key}`];
 
   return (
     <>
@@ -66,7 +70,7 @@ async function Service({ params }: { params: PageProps<"/[lang]/services/[slug]"
         </Link>
 
         <div className="mt-5 grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-          <PhotoCarousel images={svc.images} title={item.title} t={{ prev: s.prev, next: s.next, photo: dict.stay.photo }} />
+          <PhotoCarousel images={images.length ? images : svc.images} title={item.title} t={{ prev: s.prev, next: s.next, photo: dict.stay.photo }} />
 
           <div className="lg:pt-4">
             <h1 className="text-[34px] font-semibold leading-tight tracking-tight sm:text-[44px]">{item.title}</h1>

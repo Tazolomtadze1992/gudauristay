@@ -4,13 +4,14 @@ import { SearchBar } from "@/components/search-bar";
 import { StaysBrowser } from "@/components/stays/stays-browser";
 import { hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
-import { listings } from "@/lib/listings";
+import { getListings } from "@/lib/listing-store";
 
 export default async function StaysPage({ params, searchParams }: PageProps<"/[lang]/stays">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const dict = await getDictionary(lang);
   const t = { filters: dict.filters, amenities: dict.amenities, stays: dict.stays };
+  const listings = await getListings();
 
   return (
     <div className="px-4 pt-10 sm:px-6">

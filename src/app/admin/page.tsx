@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, ChevronRight, CircleAlert, CircleCheck, Link2Off } from "lucide-react";
+import { CalendarDays, ChevronRight, CircleAlert, CircleCheck, EyeOff, ImageOff, Link2Off, Plus, Settings } from "lucide-react";
 import { requireOwner } from "@/lib/admin/auth";
 import { getOwnerCalendar, todayInGeorgia } from "@/lib/availability";
 import { nightsOf } from "@/lib/ical";
-import { listings, type Listing } from "@/lib/listings";
+import { getAdminListings, type AdminListing } from "@/lib/listing-store";
 import { AdminHeader } from "./admin-header";
 import { fill, t } from "./strings";
 
@@ -19,12 +19,22 @@ export default function AdminHome() {
 
 async function Home() {
   await requireOwner();
+  const listings = await getAdminListings();
   return (
     <>
       <AdminHeader />
       <main className="mx-auto max-w-5xl px-4 py-6 sm:py-8">
-        <h1 className="text-2xl font-bold">{t.home.title}</h1>
-        <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold">{t.home.title}</h1>
+          <Link
+            href="/admin/new"
+            className="flex h-11 items-center gap-1.5 rounded-full bg-accent pl-4 pr-5 font-semibold text-white press hover:bg-accent-strong"
+          >
+            <Plus className="size-5" />
+            {t.home.add}
+          </Link>
+        </div>
+        <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {listings.map((listing) => (
             <li key={listing.id}>
               <Suspense fallback={<Card listing={listing} />}>
@@ -33,12 +43,25 @@ async function Home() {
             </li>
           ))}
         </ul>
+        <Link
+          href="/admin/site"
+          className="group mt-6 flex items-center gap-4 rounded-3xl border border-transparent bg-surface p-4 shadow-raise transition-shadow hover:shadow-float"
+        >
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-subtle text-muted">
+            <Settings className="size-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">{t.site.title}</span>
+            <span className="mt-0.5 block text-sm text-muted">{t.site.homeHint}</span>
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />
+        </Link>
       </main>
     </>
   );
 }
 
-async function CardWithStatus({ listing }: { listing: Listing }) {
+async function CardWithStatus({ listing }: { listing: AdminListing }) {
   const calendar = await getOwnerCalendar(listing.id);
   const today = todayInGeorgia();
   const taken = new Set([...calendar.blocked, ...nightsOf(calendar.feeds.flatMap((f) => f.stays))]);
@@ -52,7 +75,7 @@ function Card({
   upcoming,
   status,
 }: {
-  listing: Listing;
+  listing: AdminListing;
   upcoming?: number;
   status?: "none" | "error" | "ok";
 }) {
@@ -61,18 +84,30 @@ function Card({
       href={`/admin/${listing.id}`}
       className="group flex items-center gap-4 rounded-3xl border border-transparent bg-surface p-3 shadow-raise transition-shadow hover:shadow-float"
     >
-      <Image
-        src={listing.images[0]}
-        alt=""
-        width={96}
-        height={96}
-        className="size-20 shrink-0 rounded-2xl object-cover sm:size-24"
-      />
+      {listing.images[0] ? (
+        <Image
+          src={listing.images[0]}
+          alt=""
+          width={96}
+          height={96}
+          className={`size-20 shrink-0 rounded-2xl object-cover sm:size-24 ${listing.hidden ? "opacity-50 grayscale" : ""}`}
+        />
+      ) : (
+        <span className="grid size-20 shrink-0 place-items-center rounded-2xl bg-subtle text-muted sm:size-24" title={t.home.noPhoto}>
+          <ImageOff className="size-6" />
+        </span>
+      )}
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold">{listing.title.ka}</p>
         <p className="mt-0.5 text-sm text-muted">
-          ${listing.priceUsd} / {t.home.perNight}
+          {listing.priceUsd ? `$${listing.priceUsd} / ${t.home.perNight}` : "—"}
         </p>
+        {listing.hidden && (
+          <p className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-subtle px-2 py-0.5 text-xs font-medium text-muted">
+            <EyeOff className="size-3.5" />
+            {t.home.hidden}
+          </p>
+        )}
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
           {upcoming !== undefined && (
             <span className="flex items-center gap-1">

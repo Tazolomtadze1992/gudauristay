@@ -24,6 +24,18 @@ export function StaysBrowser({ listings, lang, t }: { listings: Listing[]; lang:
   const active = countActive(filters);
   const tf = t.filters;
 
+  // Every apartment hidden (e.g. while the owner sets prices): no count, filters or grid.
+  if (!listings.length) {
+    return (
+      <div className="mx-auto max-w-7xl">
+        <h1 className="mt-12 text-[28px] font-semibold tracking-tight sm:text-[34px]">{t.stays.title}</h1>
+        <p className="mt-8 rounded-3xl border border-dashed border-line px-6 py-14 text-center text-pretty text-muted">
+          {t.stays.comingSoon}
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-7xl">
       <div className="mt-12 flex items-end justify-between gap-4">

@@ -6,6 +6,7 @@ import { AskButton } from "@/components/services/ask-button";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { services } from "@/lib/services";
+import { getSitePhotos } from "@/lib/site-content";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/services">) {
   const { lang } = await params;
@@ -19,6 +20,7 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
   if (!hasLocale(lang)) notFound();
   const dict = await getDictionary(lang);
   const s = dict.services;
+  const photos = await getSitePhotos();
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 sm:pt-14">
@@ -31,7 +33,7 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
             <Link key={svc.slug} href={`/${lang}/services/${svc.slug}`} className="group block">
               <div className="photo-edge relative aspect-[4/3] overflow-hidden rounded-3xl bg-subtle">
                 <Image
-                  src={svc.images[0]}
+                  src={photos[`service.${svc.key}`][0] ?? svc.images[0]}
                   alt=""
                   fill
                   priority={i < 2}

@@ -5,14 +5,7 @@ import { ArrowRight, House, MessageCircle, Sparkles, Star } from "lucide-react";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { about, showBlock } from "@/lib/about";
-
-const img = (id: string) => `https://images.unsplash.com/photo-${id}?w=1600&q=80&auto=format&fit=crop`;
-// Placeholder photos — swap for real ones of Gudauri, the apartments and the team.
-const photos = {
-  hero: img("1517299321609-52687d1bc55a"),
-  winter: img("1551698618-1dfe5d97d256"),
-  summer: img("1464822759023-fed622ff2c3b"),
-};
+import { getSitePhotos } from "@/lib/site-content";
 
 const valueIcons = [House, MessageCircle, Sparkles];
 
@@ -27,6 +20,8 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const a = (await getDictionary(lang)).aboutPage;
+  const slots = await getSitePhotos();
+  const photos = { hero: slots["about.hero"][0], winter: slots["about.winter"][0], summer: slots["about.summer"][0] };
   const languageName = new Intl.DisplayNames([lang], { type: "language" });
   const { stats, team, reviews } = about;
 

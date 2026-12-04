@@ -1,16 +1,16 @@
 import Image from "next/image";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
+import { getSitePhotos } from "@/lib/site-content";
 import { SearchBar } from "../search-bar";
 
-const HERO = "https://images.unsplash.com/photo-1418985991508-e47386d96a71?w=2400&q=80&auto=format&fit=crop";
-
-export function Hero({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+export async function Hero({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  const photos = await getSitePhotos();
   return (
     <section className="px-4 pt-4 sm:px-6">
       <div className="relative mx-auto max-w-7xl">
         <div className="relative h-[440px] overflow-hidden rounded-4xl sm:h-[500px]">
-          <Image src={HERO} alt="" fill priority sizes="(min-width: 1280px) 1280px, 100vw" className="object-cover" />
+          <Image src={photos.hero[0]} alt="" fill priority sizes="(min-width: 1280px) 1280px, 100vw" className="object-cover" />
           <div className="absolute inset-0 bg-gradient-to-b from-inverse/60 via-inverse/40 to-inverse/50" />
           {/* A soft shade right behind the title, so it stays readable over bright snow while the
               edges of the photo keep their light. Together with the layer above: about 67% dark. */}

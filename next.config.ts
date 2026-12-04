@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
 
+// Photos the owner uploads in /admin are stored in Supabase Storage.
+const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname : null;
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
@@ -7,8 +10,13 @@ const nextConfig: NextConfig = {
   // Without this, Next.js blocks them and nothing interactive works (carousels, search, menus).
   allowedDevOrigins: ["192.168.*.*"],
   images: {
-    // Placeholder photos come from Unsplash until the real apartment photos are added.
-    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
+    remotePatterns: [
+      // Placeholder photos of the sample apartments.
+      { protocol: "https", hostname: "images.unsplash.com" },
+      ...(supabaseHost
+        ? [{ protocol: "https" as const, hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]
+        : []),
+    ],
   },
 };
 

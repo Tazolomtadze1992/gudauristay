@@ -13,7 +13,14 @@ export const adminEmails = (process.env.ADMIN_EMAILS ?? "")
 export const isAdminEmail = (email: string | undefined | null) =>
   !!email && adminEmails.includes(email.trim().toLowerCase());
 
-export type Owner = { email: string };
+/**
+ * Whether a Supabase user may use the panel: listed in ADMIN_EMAILS, or marked as the owner when he
+ * changed his email in /admin/account (app_metadata can only be set with the server's secret key).
+ */
+export const isOwnerUser = (user: { email?: string | null; app_metadata?: Record<string, unknown> } | null | undefined) =>
+  !!user && (isAdminEmail(user.email) || user.app_metadata?.owner === true);
+
+export type Owner = { id: string; email: string };
 
 /** The signed-in owner, or null. */
 export async function getOwner(): Promise<Owner | null> {
@@ -23,8 +30,8 @@ export async function getOwner(): Promise<Owner | null> {
   const supabase = await authClient();
   // getUser() checks the token with Supabase, unlike getSession(), which only trusts the cookie.
   const { data } = await supabase.auth.getUser();
-  const email = data.user?.email;
-  return isAdminEmail(email) ? { email: email! } : null;
+  const user = data.user;
+  return user && isOwnerUser(user) ? { id: user.id, email: user.email ?? "" } : null;
 }
 
 /** For admin pages and actions: the owner, or off to the login page. */

@@ -3,7 +3,8 @@ import { ArrowRight, Check, CircleCheck } from "lucide-react";
 import { OwnerForm } from "@/components/owners/owner-form";
 import { hasLocale, plural } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
-import { site } from "@/lib/site";
+import { contactLinks } from "@/lib/site";
+import { getContacts } from "@/lib/site-content";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/owners">) {
   const { lang } = await params;
@@ -34,6 +35,7 @@ export default async function OwnersPage({ params }: PageProps<"/[lang]/owners">
   if (!hasLocale(lang)) notFound();
   const dict = await getDictionary(lang);
   const o = dict.ownersPage;
+  const site = contactLinks(await getContacts());
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 sm:pt-14">
@@ -153,9 +155,11 @@ export default async function OwnersPage({ params }: PageProps<"/[lang]/owners">
         <div>
           <h2 className="text-[34px] font-semibold leading-[1.1] tracking-tight sm:text-[44px]">{o.talkTitle}</h2>
           <p className="mt-8 text-[15px] text-muted">{o.callUs}</p>
-          <a href={site.phoneHref} className="mt-1 block text-2xl font-semibold text-ink hover:text-accent-ink">
-            {site.phone}
-          </a>
+          {site.phone && (
+            <a href={site.phoneHref} className="mt-1 block text-2xl font-semibold text-ink hover:text-accent-ink">
+              {site.phone}
+            </a>
+          )}
           <p className="mt-1.5 text-[15px] text-muted">{o.hours}</p>
         </div>
         <OwnerForm t={o.form} />

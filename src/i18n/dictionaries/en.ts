@@ -52,6 +52,9 @@ const en = {
     perNight: "a night",
     book: "Book",
     bedrooms: { one: "bedroom", other: "bedrooms" } as PluralForms,
+    /** Shown instead of "0 bedrooms". */
+    studio: "Studio",
+    comingSoon: "New apartments are on their way. Check back soon.",
     beds: { one: "bed", other: "beds" } as PluralForms,
     guests: { one: "guest", other: "guests" } as PluralForms,
     toGondola: "to the gondola",
@@ -276,7 +279,6 @@ const en = {
     apartment: "The apartment",
     area: "The area",
     areaText: [
-      "Gudauri sits at 2,200 m on the Georgian Military Road, about 2.5 hours' drive from Tbilisi.",
       "The nearest gondola station is {distance} away, roughly {minutes} min on foot.",
       "Shops, cafés, ski rental and the ski school are all a short walk away.",
     ],

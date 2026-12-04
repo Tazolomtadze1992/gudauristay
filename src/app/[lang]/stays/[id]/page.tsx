@@ -11,15 +11,19 @@ import { hasLocale, plural, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
 import { formatDistance } from "@/lib/format";
 import { getAvailability } from "@/lib/availability";
-import { getListing, listings, type Listing } from "@/lib/listings";
+import { getListing, getListings } from "@/lib/listing-store";
+import type { Listing } from "@/lib/listings";
 
-export function generateStaticParams() {
-  return listings.map((l) => ({ id: l.id }));
+export async function generateStaticParams() {
+  const ids = (await getListings()).map((l) => ({ id: l.id }));
+  // Cache Components refuses an empty list at build time; while every apartment is hidden, build
+  // one placeholder page (it renders "not found", like any unknown apartment).
+  return ids.length ? ids : [{ id: "__none__" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/stays/[id]">) {
   const { lang, id } = await params;
-  const listing = getListing(id);
+  const listing = await getListing(id);
   if (!hasLocale(lang) || !listing) return {};
   return { title: `${listing.title[lang]} · Gudauri Stays`, description: listing.description[lang] };
 }
@@ -35,7 +39,7 @@ export default function StayPage({ params }: PageProps<"/[lang]/stays/[id]">) {
 async function Stay({ params }: { params: PageProps<"/[lang]/stays/[id]">["params"] }) {
   const { lang, id } = await params;
   if (!hasLocale(lang)) notFound();
-  const listing = getListing(id);
+  const listing = await getListing(id);
   if (!listing) notFound();
   const dict = await getDictionary(lang);
   const t = dict.stay;
@@ -44,7 +48,7 @@ async function Stay({ params }: { params: PageProps<"/[lang]/stays/[id]">["param
   const meta = [
     t.entireApartment,
     `${listing.guests} ${plural(listing.guests, dict.stays.guests, lang)}`,
-    `${listing.bedrooms} ${plural(listing.bedrooms, dict.stays.bedrooms, lang)}`,
+    listing.bedrooms ? `${listing.bedrooms} ${plural(listing.bedrooms, dict.stays.bedrooms, lang)}` : dict.stays.studio,
     `${listing.beds} ${plural(listing.beds, dict.stays.beds, lang)}`,
     `${listing.bathrooms} ${plural(listing.bathrooms, t.bathrooms, lang)}`,
   ];
@@ -94,7 +98,12 @@ async function Stay({ params }: { params: PageProps<"/[lang]/stays/[id]">["param
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16">
         <div className="min-w-0">
-          <p className="max-w-2xl text-[17px] leading-relaxed text-ink/90">{listing.description[lang]}</p>
+          <div className="max-w-2xl space-y-4 text-[17px] leading-relaxed text-ink/90">
+            {/* The owner separates paragraphs with an empty line. */}
+            {listing.description[lang].split(/\n\s*\n/).map((paragraph, i) => (
+              <p key={i}>{paragraph}</p>
+            ))}
+          </div>
 
           <Section title={t.whatsHere}>
             <Amenities

@@ -12,6 +12,20 @@ type Labels = { showAllPhotos: string; close: string; photo: string; prev: strin
 /** How long the viewer's backdrop and controls take to fade out (matches .viewer-fade in globals.css). */
 const FADE_OUT_MS = 200;
 
+/**
+ * Where each photo sits in the 4×2 desktop grid. Five or more: one large photo and four tiles.
+ * Fewer still fill the grid: 1 full width, 2 halves, 3 large + two wide, 4 large + 2 + one wide.
+ * Each tile rounds the corner of the grid it sits in, so its edge line follows the curve.
+ */
+function tileClass(i: number, n: number) {
+  if (n === 1) return "col-span-4 row-span-2 rounded-3xl";
+  if (i === 0) return "col-span-2 row-span-2 rounded-l-3xl";
+  if (n === 2) return "col-span-2 row-span-2 rounded-r-3xl";
+  if (n === 3) return `col-span-2 ${i === 1 ? "rounded-tr-3xl" : "rounded-br-3xl"}`;
+  if (n === 4) return i === 2 ? "rounded-tr-3xl" : i === 3 ? "col-span-2 rounded-br-3xl" : "";
+  return i === 2 ? "rounded-tr-3xl" : i === 4 ? "rounded-br-3xl" : "";
+}
+
 export function Gallery({ images, title, t }: { images: string[]; title: string; t: Labels }) {
   const [viewer, setViewer] = useState<number | null>(null);
   const [mobileIndex, setMobileIndex] = useState(0);
@@ -69,8 +83,7 @@ export function Gallery({ images, title, t }: { images: string[]; title: string;
             }}
             type="button"
             onClick={() => setViewer(i)}
-            // Each tile rounds the corner of the grid it sits in, so its edge line follows the curve.
-            className={`photo-edge group relative overflow-hidden bg-subtle ${i === 0 ? "col-span-2 row-span-2 rounded-l-3xl" : ""} ${tiles.length < 4 && i === tiles.length ? "col-span-2" : ""} ${i === 2 ? "rounded-tr-3xl" : ""} ${i > 0 && i === tiles.length ? "rounded-br-3xl" : ""}`}
+            className={`photo-edge group relative overflow-hidden bg-subtle ${tileClass(i, tiles.length + 1)}`}
             aria-label={`${t.photo} ${i + 1}`}
           >
             <Image
@@ -78,7 +91,13 @@ export function Gallery({ images, title, t }: { images: string[]; title: string;
               alt=""
               fill
               priority={i === 0}
-              sizes={i === 0 ? "(min-width: 1280px) 640px, 50vw" : "(min-width: 1280px) 320px, 25vw"}
+              sizes={
+                tiles.length === 0
+                  ? "(min-width: 1280px) 1280px, 100vw"
+                  : i === 0 || tiles.length === 1
+                    ? "(min-width: 1280px) 640px, 50vw"
+                    : "(min-width: 1280px) 320px, 25vw"
+              }
               className="object-cover transition-transform duration-400 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-none"
             />
             <span className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/10" />

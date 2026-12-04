@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Check, ChevronRight, Copy, Mail, Phone, X } from "lucide-react";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { site } from "@/lib/site";
+import { useContacts } from "../contacts";
 import { BrandIcon, channelTint } from "../brand-icons";
 import { Dialog } from "../ui/dialog";
 import { IconSwap } from "../ui/icon-swap";
@@ -68,6 +68,7 @@ export function RequestModal({
   /** Email subject; defaults to the booking subject. */
   subject?: string;
 }) {
+  const site = useContacts();
   const r = t.request;
   const [copied, setCopied] = useState<string | null>(null);
   const text = encodeURIComponent(message);
@@ -78,7 +79,7 @@ export function RequestModal({
     {
       key: "whatsapp",
       label: "WhatsApp",
-      href: `${site.whatsapp}?text=${text}`,
+      href: site.whatsapp && `${site.whatsapp}?text=${text}`,
       icon: <BrandIcon brand="whatsapp" className="size-[22px]" />,
       tint: channelTint.whatsapp,
       hint: r.whatsapp,
@@ -86,7 +87,7 @@ export function RequestModal({
     {
       key: "email",
       label: r.emailLabel,
-      href: `mailto:${site.email}?subject=${subject}&body=${text}`,
+      href: site.email && `mailto:${site.email}?subject=${subject}&body=${text}`,
       icon: <Mail className="size-5" />,
       tint: channelTint.email,
       hint: r.email,
@@ -102,7 +103,7 @@ export function RequestModal({
     {
       key: "phone",
       label: r.call,
-      href: site.phoneHref,
+      href: site.phone ? site.phoneHref : "",
       icon: <Phone className="size-5" />,
       tint: channelTint.phone,
       hint: site.phone,
@@ -123,7 +124,7 @@ export function RequestModal({
       tint: channelTint.facebook,
       paste: true,
     },
-  ];
+  ].filter((ch) => ch.href);
 
   function copy(key: string) {
     copyText(message);

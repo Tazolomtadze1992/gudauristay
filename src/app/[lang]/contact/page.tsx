@@ -5,7 +5,8 @@ import { ArrowRight, ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { BrandIcon, channelTint } from "@/components/brand-icons";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
-import { handles, site } from "@/lib/site";
+import { contactLinks, site } from "@/lib/site";
+import { getContacts } from "@/lib/site-content";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/contact">) {
   const { lang } = await params;
@@ -29,52 +30,53 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
   if (!hasLocale(lang)) notFound();
   const dict = await getDictionary(lang);
   const c = dict.contactPage;
+  const k = contactLinks(await getContacts());
 
   const channels: Channel[] = [
     {
       label: "WhatsApp",
-      value: site.phone,
-      href: site.whatsapp,
+      value: k.phone,
+      href: k.whatsapp,
       icon: <BrandIcon brand="whatsapp" className="size-6" />,
       tint: channelTint.whatsapp,
       badge: c.fastest,
     },
     {
       label: "Telegram",
-      value: `@${handles.telegram}`,
-      href: site.telegram,
+      value: `@${k.telegramHandle}`,
+      href: k.telegram,
       icon: <BrandIcon brand="telegram" className="size-[22px]" />,
       tint: channelTint.telegram,
     },
     {
       label: c.call,
-      value: site.phone,
-      href: site.phoneHref,
+      value: k.phone,
+      href: k.phone ? k.phoneHref : "",
       icon: <Phone className="size-[22px]" />,
       tint: channelTint.phone,
     },
     {
       label: c.email,
-      value: site.email,
-      href: `mailto:${site.email}`,
+      value: k.email,
+      href: k.email ? `mailto:${k.email}` : "",
       icon: <Mail className="size-[22px]" />,
       tint: channelTint.email,
     },
     {
       label: "Instagram",
-      value: `@${handles.instagram}`,
-      href: site.instagramDm,
+      value: `@${k.instagramHandle}`,
+      href: k.instagramDm,
       icon: <BrandIcon brand="instagram" className="size-[22px]" />,
       tint: channelTint.instagram,
     },
     {
       label: "Facebook Messenger",
       value: site.name,
-      href: site.messenger,
+      href: k.messenger,
       icon: <BrandIcon brand="facebook" className="size-6" />,
       tint: channelTint.facebook,
     },
-  ];
+  ].filter((ch) => ch.href);
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 sm:pt-14">

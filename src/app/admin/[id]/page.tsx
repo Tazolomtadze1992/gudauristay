@@ -2,10 +2,11 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { requireOwner } from "@/lib/admin/auth";
 import { feedSources, getOwnerCalendar, todayInGeorgia } from "@/lib/availability";
-import { getListing } from "@/lib/listings";
+import { getAdminListing } from "@/lib/listing-store";
 import { siteUrl } from "@/lib/site";
 import { AdminHeader } from "../admin-header";
 import { CalendarEditor } from "./calendar-editor";
+import { ListingTabs } from "./listing-tabs";
 import { SyncPanel } from "./sync-panel";
 
 export default function ListingAdminPage({ params }: PageProps<"/admin/[id]">) {
@@ -19,7 +20,7 @@ export default function ListingAdminPage({ params }: PageProps<"/admin/[id]">) {
 async function ListingAdmin({ params }: { params: PageProps<"/admin/[id]">["params"] }) {
   await requireOwner();
   const { id } = await params;
-  const listing = getListing(id);
+  const listing = await getAdminListing(id);
   if (!listing) notFound();
   const calendar = await getOwnerCalendar(id);
 
@@ -27,7 +28,7 @@ async function ListingAdmin({ params }: { params: PageProps<"/admin/[id]">["para
     <>
       <AdminHeader back />
       <main className="mx-auto max-w-5xl px-4 pb-40 pt-6 sm:pt-8">
-        <h1 className="text-2xl font-bold">{listing.title.ka}</h1>
+        <ListingTabs listing={listing} active="calendar" />
         <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
           <CalendarEditor
             listingId={id}

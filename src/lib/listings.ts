@@ -1,12 +1,16 @@
 import type { Locale } from "@/i18n/config";
 
-export type Amenity =
-  | "wifi" | "kitchen" | "heating" | "washer" | "tv" | "elevator" | "fridge" | "hotWater"
-  | "linens" | "toiletries" | "parking" | "skiStorage" | "balcony" | "mountainView"
-  | "fireplace" | "dishwasher" | "coffee" | "hairdryer" | "iron" | "workspace" | "crib"
-  | "smokeAlarm" | "firstAid" | "selfCheckIn" | "microwave" | "bathtub";
+/** Every amenity an apartment can have, in the order the admin panel lists them. */
+export const amenityKeys = [
+  "wifi", "kitchen", "heating", "hotWater", "fridge", "tv", "washer", "dishwasher", "microwave",
+  "coffee", "elevator", "parking", "skiStorage", "balcony", "mountainView", "fireplace", "bathtub",
+  "linens", "toiletries", "hairdryer", "iron", "workspace", "crib", "smokeAlarm", "firstAid",
+  "selfCheckIn",
+] as const;
 
-type Text = Record<Locale, string>;
+export type Amenity = (typeof amenityKeys)[number];
+
+export type Text = Record<Locale, string>;
 
 export type Listing = {
   id: string;
@@ -53,8 +57,12 @@ const base: Amenity[] = [
   "skiStorage", "hairdryer", "smokeAlarm", "selfCheckIn",
 ];
 
-// Sample apartments with placeholder photos and text — swap for the real ones.
-export const listings: Listing[] = [
+/**
+ * The sample apartments the site started with (placeholder photos and text). The real ones live in
+ * the database and are edited in /admin (see listing-store.ts); these are only used to fill an empty
+ * database the first time, and on a dev machine with no database connected.
+ */
+export const sampleListings: Listing[] = [
   {
     id: "slope-view-studio",
     title: {
@@ -260,5 +268,3 @@ export const listings: Listing[] = [
     images: [photos.m, photos.b, photos.f, photos.e, photos.j, photos.c],
   },
 ];
-
-export const getListing = (id: string) => listings.find((l) => l.id === id);

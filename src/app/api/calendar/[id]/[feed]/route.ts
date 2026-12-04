@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { feedSources, getOwnerCalendar, todayInGeorgia, type FeedSource } from "@/lib/availability";
 import { buildIcs, nightsOf, staysOf } from "@/lib/ical";
-import { getListing } from "@/lib/listings";
+import { getAdminListing } from "@/lib/listing-store";
 
 /**
  * The calendar Airbnb / Booking.com import, e.g. /api/calendar/slope-view-studio/airbnb.ics.
@@ -12,7 +12,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/cale
   await connection();
   const { id, feed } = await params;
   const target = feed.replace(/\.ics$/, "") as FeedSource | "all";
-  const listing = getListing(id);
+  const listing = await getAdminListing(id);
   if (!listing || (target !== "all" && !feedSources.includes(target))) {
     return new Response("Not found", { status: 404 });
   }

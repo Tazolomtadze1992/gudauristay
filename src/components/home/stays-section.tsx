@@ -1,10 +1,13 @@
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { listings } from "@/lib/listings";
+import { getListings } from "@/lib/listing-store";
 import { ListingCard } from "../listing-card";
 import { SectionHeading } from "../section-heading";
 
-export function StaysSection({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+export async function StaysSection({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  const listings = await getListings();
+  // Every apartment hidden (e.g. while the owner sets prices): leave the section out.
+  if (!listings.length) return null;
   return (
     <section id="stays" className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 sm:pt-24">
       <SectionHeading title={dict.stays.title} link={{ href: `/${lang}/stays`, label: dict.stays.all }} hideTitle />

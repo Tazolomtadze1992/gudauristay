@@ -3,9 +3,11 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { services } from "@/lib/services";
+import { getSitePhotos } from "@/lib/site-content";
 import { SectionHeading } from "../section-heading";
 
-export function ServicesSection({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+export async function ServicesSection({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  const photos = await getSitePhotos();
   const s = dict.services;
 
   return (
@@ -22,7 +24,7 @@ export function ServicesSection({ lang, dict }: { lang: Locale; dict: Dictionary
             >
               <div className="relative aspect-[16/10] overflow-hidden">
                 <Image
-                  src={svc.images[0]}
+                  src={photos[`service.${svc.key}`][0] ?? svc.images[0]}
                   alt=""
                   fill
                   sizes="(min-width: 768px) 33vw, 100vw"

@@ -86,5 +86,6 @@ export function countActive(f: Filters): number {
 /** Slider range: all prices rounded out to the nearest 10 USD. */
 export function priceBounds(list: Listing[]) {
   const prices = list.map((l) => l.priceUsd);
+  if (!prices.length) return { min: 0, max: 0 };
   return { min: Math.floor(Math.min(...prices) / 10) * 10, max: Math.ceil(Math.max(...prices) / 10) * 10 };
 }

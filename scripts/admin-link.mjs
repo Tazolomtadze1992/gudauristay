@@ -5,7 +5,8 @@
  *
  *   node --env-file=.env.local scripts/admin-link.mjs owner@example.com [https://www.gudauristay.com]
  *
- * The email must also be listed in ADMIN_EMAILS (locally and on Vercel) to get into the panel.
+ * The user is marked as the owner, so they can get into the panel even if the email isn't in
+ * ADMIN_EMAILS (once the site is running this version; older deploys still check ADMIN_EMAILS only).
  * No email is sent: Supabase's free email service only reaches the project's own team.
  */
 import { createClient } from "@supabase/supabase-js";
@@ -35,6 +36,13 @@ if (createError && !/already|registered|exists/i.test(createError.message)) {
 const { data, error } = await admin.generateLink({ type: "recovery", email });
 if (error) {
   console.error("Could not make the link:", error.message);
+  process.exit(1);
+}
+
+// Mark them as the owner, so the panel lets them in under any email they later switch to.
+const { error: ownerError } = await admin.updateUserById(data.user.id, { app_metadata: { owner: true } });
+if (ownerError) {
+  console.error("Could not mark the user as the owner:", ownerError.message);
   process.exit(1);
 }
 
