@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/services">
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const s = (await getDictionary(lang)).services;
-  return { title: `${s.pageTitle} · Gudauri Stays`, description: s.metaDescription };
+  return { title: `${s.pageTitle} · Gudauri Stay`, description: s.metaDescription };
 }
 
 export default async function ServicesPage({ params }: PageProps<"/[lang]/services">) {

@@ -42,9 +42,12 @@ async function readStored(): Promise<Stored> {
 
 /** Everything the owner changed, cached until he saves again. */
 export async function getStoredSiteContent(): Promise<Stored> {
-  "use cache";
+  "use cache: remote";
   cacheTag(siteTag);
-  cacheLife("max");
+  // Shared by all of Vercel's servers, so a save clears it everywhere at once. `stale: 30` keeps
+  // visitors' browsers from reusing an old copy for more than 30 seconds; the hourly refresh is
+  // only a safety net, since saving in the admin panel clears it straight away.
+  cacheLife({ stale: 30, revalidate: 3600, expire: 2592000 });
   return readStored();
 }
 

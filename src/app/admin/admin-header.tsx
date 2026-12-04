@@ -20,7 +20,9 @@ export function AdminHeader({ back = false }: { back?: boolean | "site" }) {
         ) : (
           <Link href="/admin" className="flex items-center gap-2">
             <LogoMark variant="2" className="h-6 w-auto shrink-0" />
-            <span className="font-bold">{t.panel}</span>
+            <span className="hidden font-bold whitespace-nowrap sm:inline">
+              {t.panel}
+            </span>
           </Link>
         )}
         <div className="flex items-center gap-1">

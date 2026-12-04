@@ -2,7 +2,7 @@ import type { Dictionary } from "./en";
 
 const ka: Dictionary = {
   meta: {
-    title: "Gudauri Stays — ბინების ქირაობა გუდაურში",
+    title: "Gudauri Stay — ბინების ქირაობა გუდაურში",
     description:
       "მყუდრო ბინები გუდაურში, ფერდობებიდან რამდენიმე ნაბიჯში. დაჯავშნე ბინა და, სურვილისამებრ, ტრანსფერი აეროპორტიდან.",
   },
@@ -210,7 +210,7 @@ const ka: Dictionary = {
   },
   contactPage: {
     metaTitle: "კონტაქტი",
-    metaDescription: "WhatsApp, Telegram, ტელეფონი, ელფოსტა, Instagram ან Facebook: დაუკავშირდი Gudauri Stays-ს, როგორც გირჩევნია.",
+    metaDescription: "WhatsApp, Telegram, ტელეფონი, ელფოსტა, Instagram ან Facebook: დაუკავშირდი Gudauri Stay-ს, როგორც გირჩევნია.",
     title: "დაგვიკავშირდი",
     intro: "გაქვს კითხვა ბინაზე, ტრანსფერზე ან შენს ბინაზე? მოგვწერე, სადაც გირჩევნია. გიპასუხებს ცოცხალი ადამიანი.",
     call: "დაგვირეკე",

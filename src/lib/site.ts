@@ -2,7 +2,7 @@
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.gudauristay.com").replace(/\/$/, "");
 
 export const site = {
-  name: "Gudauri Stays",
+  name: "Gudauri Stay",
 };
 
 /**

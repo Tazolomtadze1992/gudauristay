@@ -4,7 +4,7 @@ export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & { other
 
 const en = {
   meta: {
-    title: "Gudauri Stays — apartments for rent in Gudauri",
+    title: "Gudauri Stay — apartments for rent in Gudauri",
     description:
       "Cozy apartments in Gudauri, a few steps from the slopes. Book your stay and an optional airport transfer.",
   },
@@ -213,7 +213,7 @@ const en = {
   },
   contactPage: {
     metaTitle: "Contact",
-    metaDescription: "WhatsApp, Telegram, phone, email, Instagram or Facebook: reach Gudauri Stays however suits you.",
+    metaDescription: "WhatsApp, Telegram, phone, email, Instagram or Facebook: reach Gudauri Stay however suits you.",
     title: "Get in touch",
     intro: "Questions about a stay, a transfer or your apartment? Message us wherever suits you. A real person answers.",
     call: "Call us",

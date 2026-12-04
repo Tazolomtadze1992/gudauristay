@@ -10,7 +10,7 @@ const georgian = Noto_Sans_Georgian({ subsets: ["georgian"], variable: "--font-g
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: `${t.panel} · Gudauri Stays`,
+  title: `${t.panel} · Gudauri Stay`,
   robots: { index: false, follow: false },
 };
 

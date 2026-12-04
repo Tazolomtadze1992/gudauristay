@@ -22,7 +22,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/cale
   const elsewhere = calendar.feeds.filter((f) => f.source !== target).flatMap((f) => f.stays);
   const nights = [...calendar.blocked, ...nightsOf(elsewhere)].filter((d) => d >= today);
 
-  const body = buildIcs(`Gudauri Stays · ${listing.title.en}`, `${id}-${target}`, staysOf(nights));
+  const body = buildIcs(`Gudauri Stay · ${listing.title.en}`, `${id}-${target}`, staysOf(nights));
   return new Response(body, {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",

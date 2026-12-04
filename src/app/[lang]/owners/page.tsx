@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/owners">) 
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const o = (await getDictionary(lang)).ownersPage;
-  return { title: `${o.metaTitle} · Gudauri Stays`, description: o.metaDescription };
+  return { title: `${o.metaTitle} · Gudauri Stay`, description: o.metaDescription };
 }
 
 /** Booking sites shown as coloured wordmarks (placeholder: confirm which ones the apartments are listed on). */

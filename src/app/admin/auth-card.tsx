@@ -18,7 +18,7 @@ export function AuthCard({
         <LogoMark variant="2" className="h-9 w-auto" />
         <h1 className="mt-5 text-2xl font-bold">{title}</h1>
         <p className="mt-1 text-sm text-muted">
-          {intro ?? `${t.panel} · Gudauri Stays`}
+          {intro ?? `${t.panel} · Gudauri Stay`}
         </p>
         {children}
       </div>

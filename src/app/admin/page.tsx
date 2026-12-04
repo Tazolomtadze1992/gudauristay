@@ -1,12 +1,23 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, ChevronRight, CircleAlert, CircleCheck, EyeOff, ImageOff, Link2Off, Plus, Settings } from "lucide-react";
+import {
+  CalendarDays,
+  ChevronRight,
+  CircleAlert,
+  CircleCheck,
+  EyeOff,
+  ImageOff,
+  Link2Off,
+  Plus,
+  Settings,
+} from "lucide-react";
 import { requireOwner } from "@/lib/admin/auth";
 import { getOwnerCalendar, todayInGeorgia } from "@/lib/availability";
 import { nightsOf } from "@/lib/ical";
 import { getAdminListings, type AdminListing } from "@/lib/listing-store";
 import { AdminHeader } from "./admin-header";
+import { ListingOrder } from "./listing-order";
 import { fill, t } from "./strings";
 
 export default function AdminHome() {
@@ -34,25 +45,30 @@ async function Home() {
             {t.home.add}
           </Link>
         </div>
-        <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {listings.map((listing) => (
-            <li key={listing.id}>
+        <p className="mt-2 text-sm text-muted">{t.home.orderHint}</p>
+        {/* One column, so "up" and "down" always mean earlier and later on the site. */}
+        <ListingOrder
+          items={listings.map((listing) => ({
+            id: listing.id,
+            card: (
               <Suspense fallback={<Card listing={listing} />}>
                 <CardWithStatus listing={listing} />
               </Suspense>
-            </li>
-          ))}
-        </ul>
+            ),
+          }))}
+        />
         <Link
           href="/admin/site"
-          className="group mt-6 flex items-center gap-4 rounded-3xl border border-transparent bg-surface p-4 shadow-raise transition-shadow hover:shadow-float"
+          className="group mt-6 flex max-w-3xl items-center gap-4 rounded-3xl border border-transparent bg-surface p-4 shadow-raise transition-shadow hover:shadow-float"
         >
           <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-subtle text-muted">
             <Settings className="size-5" />
           </span>
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">{t.site.title}</span>
-            <span className="mt-0.5 block text-sm text-muted">{t.site.homeHint}</span>
+            <span className="mt-0.5 block text-sm text-muted">
+              {t.site.homeHint}
+            </span>
           </span>
           <ChevronRight className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />
         </Link>
@@ -64,9 +80,16 @@ async function Home() {
 async function CardWithStatus({ listing }: { listing: AdminListing }) {
   const calendar = await getOwnerCalendar(listing.id);
   const today = todayInGeorgia();
-  const taken = new Set([...calendar.blocked, ...nightsOf(calendar.feeds.flatMap((f) => f.stays))]);
+  const taken = new Set([
+    ...calendar.blocked,
+    ...nightsOf(calendar.feeds.flatMap((f) => f.stays)),
+  ]);
   const upcoming = [...taken].filter((d) => d >= today).length;
-  const status = !calendar.feeds.length ? "none" : calendar.feeds.some((f) => f.error) ? "error" : "ok";
+  const status = !calendar.feeds.length
+    ? "none"
+    : calendar.feeds.some((f) => f.error)
+      ? "error"
+      : "ok";
   return <Card listing={listing} upcoming={upcoming} status={status} />;
 }
 
@@ -82,7 +105,7 @@ function Card({
   return (
     <Link
       href={`/admin/${listing.id}`}
-      className="group flex items-center gap-4 rounded-3xl border border-transparent bg-surface p-3 shadow-raise transition-shadow hover:shadow-float"
+      className="group flex items-center gap-3 rounded-3xl border border-transparent bg-surface p-3 shadow-raise transition-shadow hover:shadow-float sm:gap-4"
     >
       {listing.images[0] ? (
         <Image
@@ -90,10 +113,13 @@ function Card({
           alt=""
           width={96}
           height={96}
-          className={`size-20 shrink-0 rounded-2xl object-cover sm:size-24 ${listing.hidden ? "opacity-50 grayscale" : ""}`}
+          className={`size-16 shrink-0 rounded-2xl object-cover sm:size-24 ${listing.hidden ? "opacity-50 grayscale" : ""}`}
         />
       ) : (
-        <span className="grid size-20 shrink-0 place-items-center rounded-2xl bg-subtle text-muted sm:size-24" title={t.home.noPhoto}>
+        <span
+          className="grid size-16 shrink-0 place-items-center rounded-2xl bg-subtle text-muted sm:size-24"
+          title={t.home.noPhoto}
+        >
           <ImageOff className="size-6" />
         </span>
       )}
@@ -135,7 +161,7 @@ function Card({
           )}
         </div>
       </div>
-      <ChevronRight className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />
+      <ChevronRight className="hidden size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 sm:block" />
     </Link>
   );
 }

@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/services/[
   const svc = getService(slug);
   if (!hasLocale(lang) || !svc) return {};
   const item = (await getDictionary(lang)).services.items[svc.key];
-  return { title: `${item.title} · Gudauri Stays`, description: item.lead };
+  return { title: `${item.title} · Gudauri Stay`, description: item.lead };
 }
 
 export default function ServicePage({ params }: PageProps<"/[lang]/services/[slug]">) {

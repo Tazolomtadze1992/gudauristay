@@ -2,7 +2,7 @@ import type { Dictionary } from "./en";
 
 const ru: Dictionary = {
   meta: {
-    title: "Gudauri Stays — аренда апартаментов в Гудаури",
+    title: "Gudauri Stay — аренда апартаментов в Гудаури",
     description:
       "Уютные апартаменты в Гудаури, в нескольких шагах от склонов. Бронируйте жильё и, по желанию, трансфер из аэропорта.",
   },
@@ -210,7 +210,7 @@ const ru: Dictionary = {
   },
   contactPage: {
     metaTitle: "Контакты",
-    metaDescription: "WhatsApp, Telegram, телефон, почта, Instagram или Facebook: свяжитесь с Gudauri Stays, как вам удобно.",
+    metaDescription: "WhatsApp, Telegram, телефон, почта, Instagram или Facebook: свяжитесь с Gudauri Stay, как вам удобно.",
     title: "Свяжитесь с нами",
     intro: "Вопрос о проживании, трансфере или вашей квартире? Напишите, где вам удобно. Отвечает живой человек.",
     call: "Позвонить",

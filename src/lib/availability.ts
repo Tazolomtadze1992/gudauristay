@@ -86,7 +86,7 @@ export async function loadFeeds(listingId: string, { force = false } = {}): Prom
         const res = await fetch(row.url, {
           cache: "no-store",
           signal: AbortSignal.timeout(10_000),
-          headers: { "User-Agent": "GudauriStays-CalendarSync/1.0" },
+          headers: { "User-Agent": "GudauriStay-CalendarSync/1.0" },
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const text = await res.text();
@@ -145,9 +145,9 @@ export async function getOwnerCalendar(listingId: string, opts?: { force?: boole
  * owner changes something.
  */
 export async function getAvailability(listingId: string): Promise<Availability> {
-  "use cache";
+  "use cache: remote";
   cacheTag(availabilityTag(listingId));
-  cacheLife({ stale: 60, revalidate: 300, expire: 3600 });
+  cacheLife({ stale: 30, revalidate: 300, expire: 3600 });
 
   if (!serviceClient()) return EMPTY;
   try {

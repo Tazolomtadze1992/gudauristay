@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/stays/[id]
   const { lang, id } = await params;
   const listing = await getListing(id);
   if (!hasLocale(lang) || !listing) return {};
-  return { title: `${listing.title[lang]} · Gudauri Stays`, description: listing.description[lang] };
+  return { title: `${listing.title[lang]} · Gudauri Stay`, description: listing.description[lang] };
 }
 
 export default function StayPage({ params }: PageProps<"/[lang]/stays/[id]">) {

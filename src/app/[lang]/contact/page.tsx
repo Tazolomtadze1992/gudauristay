@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/contact">)
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const c = (await getDictionary(lang)).contactPage;
-  return { title: `${c.metaTitle} · Gudauri Stays`, description: c.metaDescription };
+  return { title: `${c.metaTitle} · Gudauri Stay`, description: c.metaDescription };
 }
 
 type Channel = {

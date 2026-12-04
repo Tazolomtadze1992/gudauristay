@@ -77,9 +77,12 @@ function publicListing(listing: AdminListing): Listing {
 
 /** Apartments shown on the site, in the owner's order. Cached until the owner changes something. */
 export async function getListings(): Promise<Listing[]> {
-  "use cache";
+  "use cache: remote";
   cacheTag(listingsTag);
-  cacheLife("max");
+  // Shared by all of Vercel's servers, so a save clears it everywhere at once. `stale: 30` keeps
+  // visitors' browsers from reusing an old copy for more than 30 seconds; the hourly refresh is
+  // only a safety net, since saving in the admin panel clears it straight away.
+  cacheLife({ stale: 30, revalidate: 3600, expire: 2592000 });
   return (await readAll()).filter((l) => !l.hidden).map(publicListing);
 }
 
