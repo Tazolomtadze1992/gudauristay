@@ -5,7 +5,6 @@ import { CurrencyProvider } from "@/components/currency";
 import { Footer } from "@/components/footer";
 import { ContactsProvider } from "@/components/contacts";
 import { Header } from "@/components/header";
-import { LogoFontDial } from "@/components/dev/logo-font-dial";
 import { hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getRates } from "@/lib/rates";
@@ -71,8 +70,6 @@ export default async function RootLayout({
             <Footer lang={lang} dict={dict} />
           </CurrencyProvider>
         </ContactsProvider>
-        {/* Font panel for the logo, only while developing locally. */}
-        {process.env.NODE_ENV === "development" && <LogoFontDial />}
       </body>
     </html>
   );
