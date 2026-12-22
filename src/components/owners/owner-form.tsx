@@ -26,6 +26,8 @@ const field =
 
 export function OwnerForm({ t }: { t: Dictionary["ownersPage"]["form"] }) {
   const [state, action, pending] = useActionState<LeadState, FormData>(sendOwnerLead, { status: "idle" });
+  // React clears the form after every send; when it failed, put back what was typed.
+  const typed = state.values;
 
   if (state.status === "sent") {
     return (
@@ -40,18 +42,20 @@ export function OwnerForm({ t }: { t: Dictionary["ownersPage"]["form"] }) {
   return (
     <form action={action} className="grid gap-5 sm:grid-cols-2">
       <Label text={t.name}>
-        <input name="name" required autoComplete="name" className={field} />
+        <input name="name" required autoComplete="name" defaultValue={typed?.name} className={field} />
       </Label>
       <Label text={t.email}>
-        <input name="email" type="email" required autoComplete="email" className={field} />
+        <input name="email" type="email" required autoComplete="email" defaultValue={typed?.email} className={field} />
       </Label>
       <Label text={t.phone} optional={t.optional} wide>
         <div className="flex h-12 rounded-xl border border-line-strong bg-surface transition-colors focus-within:border-ink">
           <span className="relative shrink-0 border-r border-line">
             <select
+              // A select only picks up a new default when it is created again.
+              key={typed?.code}
               name="code"
               aria-label={t.countryCode}
-              defaultValue="+995"
+              defaultValue={typed?.code ?? "+995"}
               className="h-full appearance-none bg-transparent pl-4 pr-9 text-[15px] outline-none"
             >
               {codes.map(([flag, code]) => (
@@ -62,13 +66,14 @@ export function OwnerForm({ t }: { t: Dictionary["ownersPage"]["form"] }) {
             </select>
             <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
           </span>
-          <input name="phone" type="tel" autoComplete="tel-national" className="min-w-0 flex-1 bg-transparent px-4 text-[15px] outline-none" />
+          <input name="phone" type="tel" autoComplete="tel-national" defaultValue={typed?.phone} className="min-w-0 flex-1 bg-transparent px-4 text-[15px] outline-none" />
         </div>
       </Label>
       <Label text={t.message} optional={t.optional} wide>
         <textarea
           name="message"
           rows={5}
+          defaultValue={typed?.message}
           placeholder={t.messagePlaceholder}
           className={`${field} h-auto resize-y py-3 leading-relaxed`}
         />
