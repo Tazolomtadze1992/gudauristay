@@ -1,22 +1,19 @@
 import type { NextConfig } from "next";
-
-// Photos the owner uploads in /admin are stored in Supabase Storage.
-const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname : null;
+import { screenWidths, thumbWidths } from "./src/lib/photo-sizes";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  // Dev only: lets phones/laptops on the home Wi-Fi (e.g. http://192.168.100.5:3000) load the page's scripts.
+  // Dev only: lets phones/laptops on the home Wi-Fi (e.g. http://192.168.100.5:3000) or an iPhone hotspot
+  // (always 172.20.10.x) load the page's scripts.
   // Without this, Next.js blocks them and nothing interactive works (carousels, search, menus).
-  allowedDevOrigins: ["192.168.*.*"],
+  allowedDevOrigins: ["192.168.*.*", "172.20.10.*"],
+  // Not Vercel's own photo resizing: it runs out on the free plan (see the loader).
   images: {
-    remotePatterns: [
-      // Placeholder photos of the sample apartments.
-      { protocol: "https", hostname: "images.unsplash.com" },
-      ...(supabaseHost
-        ? [{ protocol: "https" as const, hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]
-        : []),
-    ],
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
+    imageSizes: thumbWidths,
+    deviceSizes: screenWidths,
   },
 };
 
