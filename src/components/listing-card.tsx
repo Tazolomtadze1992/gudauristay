@@ -54,7 +54,8 @@ export function ListingCard({
           <div
             ref={track}
             onScroll={onScroll}
-            className="no-scrollbar flex aspect-[4/3] snap-x snap-mandatory overflow-x-auto"
+            // overflow-y-hidden: without it, iPhones let the photo be dragged up and down too.
+            className="no-scrollbar flex aspect-[4/3] snap-x snap-mandatory overflow-x-auto overflow-y-hidden"
           >
             {listing.images.map((src, i) => (
               <div key={src + i} className="relative h-full w-full shrink-0 snap-center">

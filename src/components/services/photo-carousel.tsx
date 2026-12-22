@@ -29,7 +29,7 @@ export function PhotoCarousel({
     <div className="photo-edge relative aspect-[4/3] overflow-hidden rounded-3xl bg-subtle lg:aspect-[5/6]">
       <div
         ref={strip}
-        className="no-scrollbar flex size-full snap-x snap-mandatory overflow-x-auto"
+        className="no-scrollbar flex size-full snap-x snap-mandatory overflow-x-auto overflow-y-hidden"
         onScroll={(e) => {
           const el = e.currentTarget;
           setIndex(Math.round(el.scrollLeft / el.clientWidth));

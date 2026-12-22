@@ -56,7 +56,7 @@ export function Gallery({ images, title, t }: { images: string[]; title: string;
       <div className="relative -mx-4 sm:hidden">
         <div
           ref={phoneStrip}
-          className="no-scrollbar flex aspect-[4/3] snap-x snap-mandatory overflow-x-auto"
+          className="no-scrollbar flex aspect-[4/3] snap-x snap-mandatory overflow-x-auto overflow-y-hidden"
           onScroll={(e) => {
             const el = e.currentTarget;
             setMobileIndex(Math.round(el.scrollLeft / el.clientWidth));
@@ -323,7 +323,7 @@ function Viewer({
               }}
               // snap-always: one photo per swipe, however hard the flick. overscroll-contain stops
               // a swipe past the last photo from triggering the browser's back gesture.
-              className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
+              className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain"
             >
               {images.map((src, i) => (
                 <div key={src} className="relative h-full w-full shrink-0 snap-center snap-always">
@@ -346,7 +346,7 @@ function Viewer({
             </button>
           </div>
 
-          <div ref={thumbs} className="viewer-fade no-scrollbar flex gap-2 overflow-x-auto px-4 py-4 sm:justify-center">
+          <div ref={thumbs} className="viewer-fade no-scrollbar flex gap-2 overflow-x-auto overflow-y-hidden px-4 py-4 sm:justify-center">
             {images.map((src, i) => (
               <button
                 key={src}
